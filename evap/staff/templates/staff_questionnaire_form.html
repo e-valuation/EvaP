@@ -111,6 +111,10 @@
                             {% endfor %}
                         </tbody>
                     </table>
+                    {% if editable %}
+                        {# moved next to the formset's "add another" link by the script below #}
+                        <a href="javascript:void(0)" class="ms-3" id="reuse-question-btn">{% translate 'Reuse existing question' %}</a>
+                    {% endif %}
                 </div>
             </div>
         </fieldset>
@@ -148,6 +152,8 @@
                 applyTomSelect(row.querySelectorAll("select"));
             };
             makeFormSortable("question_table", "question_assignments", rowChanged, rowAdded, true, true);
+
+            document.querySelector("#question_table .dynamic-form-add td")?.append(document.getElementById("reuse-question-btn"));
         </script>
     {% endif %}
 {% endblock %}
