@@ -113,7 +113,11 @@
                     </table>
                     {% if editable %}
                         {# moved next to the formset's "add another" link by the script below #}
-                        <a href="javascript:void(0)" class="ms-3" id="reuse-question-btn">{% translate 'Reuse existing question' %}</a>
+                        <confirmation-modal id="reuse-question-modal">
+                            <span slot="title">{% translate 'Reuse existing question' %}</span>
+                            <span slot="action-text">{% translate 'Add question' %}</span>
+                            <a slot="show-button" href="javascript:void(0)" class="ms-3">{% translate 'Reuse existing question' %}</a>
+                        </confirmation-modal>
                     {% endif %}
                 </div>
             </div>
@@ -153,7 +157,7 @@
             };
             makeFormSortable("question_table", "question_assignments", rowChanged, rowAdded, true, true);
 
-            document.querySelector("#question_table .dynamic-form-add td")?.append(document.getElementById("reuse-question-btn"));
+            document.querySelector("#question_table .dynamic-form-add td")?.append(document.getElementById("reuse-question-modal"));
         </script>
     {% endif %}
 {% endblock %}
