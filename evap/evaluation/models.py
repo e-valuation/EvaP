@@ -1395,7 +1395,7 @@ class Question(models.Model):
         return self.is_text_question or self.is_rating_question and self.allows_additional_textanswers
 
     @property
-    def is_used_by_active_questionnaire(self):
+    def is_in_use(self):
         return any(not q.can_be_edited_by_manager for q in self.questionnaires.all())
 
 
