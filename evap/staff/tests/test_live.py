@@ -23,7 +23,7 @@ from evap.evaluation.models import (
     TextAnswer,
     UserProfile,
 )
-from evap.evaluation.tests.tools import LiveServerTest, classes_of_element
+from evap.evaluation.tests.tools import LiveServerTest, classes_of_element, get_open_modals
 
 
 class EvaluationEditLiveTest(LiveServerTest):
@@ -432,6 +432,71 @@ class QuestionnaireEditLiveTest(LiveServerTest):
             a.refresh_from_db()
         database_order = [a.order for a in self.assignments]
         self.assertEqual(database_order, expected_order)
+
+    def test_reuse_question_dialog_focus_and_enter(self):
+        other_question = baker.make(
+            Question,
+            text_de="Wiederverwendbar",
+            text_en="Reusable",
+            type=QuestionType.POSITIVE_YES_NO,
+            allows_additional_textanswers=False,
+        )
+
+        with self.enter_staff_mode():
+            self.selenium.get(self.url)
+            self.selenium.execute_script("""
+                window.reuseQuestionConfirmed = null;
+                document.getElementById("reuse-question-modal").addEventListener("confirmed", () => {
+                    window.reuseQuestionConfirmed = document.getElementById("reuse-question-select").value;
+                });
+            """)
+            self.selenium.find_element(By.CSS_SELECTOR, "#reuse-question-modal [slot=show-button]").click()
+
+            search_input = self.selenium.find_element(By.ID, "reuse-question-select-ts-control")
+            self.wait.until(lambda driver: driver.switch_to.active_element == search_input)
+
+            search_input.send_keys("wiederverwend")
+            self.wait.until(
+                visibility_of_element_located(
+                    (By.CSS_SELECTOR, f"#reuse-question-select-ts-dropdown [data-value='{other_question.pk}']")
+                )
+            )
+            search_input.send_keys(Keys.ENTER)
+
+            self.wait.until(
+                lambda driver: driver.execute_script("return window.reuseQuestionConfirmed") == str(other_question.pk)
+            )
+            # the questionnaire form must not have been submitted
+            self.assertEqual(self.selenium.current_url, self.url)
+
+            # the question has been added as a new row in front of the formset's empty extra row
+            text_en_fields = self.selenium.find_elements(By.CSS_SELECTOR, "#question_table tr.sortable [id$=-text_en]")
+            self.assertEqual(
+                [field.get_attribute("value") for field in text_en_fields],
+                ["Q0", "Q1", "Q2", "Q3", "Q4", "Reusable", ""],
+            )
+            prefix = text_en_fields[5].get_attribute("id").removesuffix("-text_en")
+            self.assertEqual(
+                self.selenium.find_element(By.ID, f"{prefix}-text_de").get_attribute("value"), "Wiederverwendbar"
+            )
+            self.assertEqual(
+                self.selenium.find_element(By.ID, f"{prefix}-question").get_attribute("value"), str(other_question.pk)
+            )
+            self.assertEqual(
+                self.selenium.find_element(By.ID, f"{prefix}-type").get_attribute("value"),
+                str(QuestionType.POSITIVE_YES_NO),
+            )
+            self.assertFalse(self.selenium.find_element(By.ID, f"{prefix}-allows_additional_textanswers").is_selected())
+
+            # the dialog blocks the page until its closing animation has finished
+            self.wait.until(lambda driver: not get_open_modals(driver, By.ID, "reuse-question-modal"))
+            self.selenium.find_element(By.ID, "questionnaire-save-btn").click()
+            self.wait.until(lambda driver: driver.current_url != self.url)
+
+        self.assertEqual(
+            list(self.questionnaire.question_assignments.values_list("question__text_en", flat=True)),
+            ["Q0", "Q1", "Q2", "Q3", "Q4", "Reusable"],
+        )
 
 
 class TextAnswerEditLiveTest(LiveServerTest):

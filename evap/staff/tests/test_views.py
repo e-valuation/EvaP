@@ -3520,15 +3520,15 @@ class TestQuestionnaireEditView(WebTestStaffModeWith200Check):
         self.assertEqual(questionnaire.type, Questionnaire.Type.TOP)
         self.assertTrue(assignment.counts_for_grade)
 
-    def test_copy_on_write_used_question(self) -> None:
+    def test_already_used_question_is_not_changed(self) -> None:
         baker.make(QuestionAssignment, question=self.question, counts_for_grade=False)
+        qa2 = baker.make(QuestionAssignment, question=self.question, counts_for_grade=False)
+        baker.make(Contribution, questionnaires=[qa2.questionnaire], evaluation__state=Evaluation.State.EVALUATED)
 
         self.change_question().follow()
 
         new_question = self.questionnaire.questions.get()
-        self.assertNotEqual(self.question, new_question)
-        self.assert_question_change(self.question, did_change=False)
-        self.assert_question_change(new_question)
+        self.assertEqual(self.question, new_question)
 
     def test_cannot_change_running_questionnaire_questions(self) -> None:
         baker.make(Contribution, questionnaires=[self.questionnaire], evaluation__state=Evaluation.State.IN_EVALUATION)
@@ -4381,3 +4381,59 @@ class TestStaffMode(WebTest):
         self.app.get(self.some_staff_url, user=manager, status=200)
         manager.groups.remove(manager_group)
         self.app.get(self.some_staff_url, user=manager, status=403)
+
+
+class TestQuestionOptionsView(WebTestStaffMode):
+    url = reverse("staff:question_options")
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.manager = make_manager()
+        cls.question1 = baker.make(
+            Question,
+            text_de="Wie verständlich hat die Lehrperson den Stoff erklärt?",
+            text_en="How clearly did the lecturer explain the content?",
+        )
+        cls.question2 = baker.make(
+            Question,
+            text_de="Wie hilfreich waren die Unterlagen der Lehrperson?",
+            text_en="How helpful were the lecturer's materials?",
+        )
+
+    def get_option_ids(self, query: str) -> set[int]:
+        response = self.app.get(self.url, params={"query": query}, user=self.manager, status=200)
+        return {option["id"] for option in response.json["options"]}
+
+    def test_empty_query_returns_unfiltered(self):
+        # migrations may create questions as well, so we cannot check for equality here
+        self.assertLessEqual({self.question1.pk, self.question2.pk}, self.get_option_ids(""))
+
+    def test_search_german_and_english_text(self):
+        self.assertEqual(self.get_option_ids("stoff"), {self.question1.pk})
+        self.assertEqual(self.get_option_ids("HELPFUL"), {self.question2.pk})
+        self.assertEqual(self.get_option_ids("lehrperson"), {self.question1.pk, self.question2.pk})
+        self.assertEqual(self.get_option_ids("cafeteria"), set())
+
+    def test_option_contents(self):
+        response = self.app.get(self.url, params={"query": "stoff"}, user=self.manager, status=200)
+        self.assertEqual(
+            response.json["options"],
+            [
+                {
+                    "id": self.question1.pk,
+                    "text": self.question1.text,
+                    "text_de": "Wie verständlich hat die Lehrperson den Stoff erklärt?",
+                    "text_en": "How clearly did the lecturer explain the content?",
+                    "type": self.question1.type,
+                    "allows_additional_textanswers": self.question1.allows_additional_textanswers,
+                }
+            ],
+        )
+
+    def test_result_count_is_limited(self):
+        baker.make(Question, text_de="Viele", text_en="Many", _quantity=25)
+        self.assertEqual(len(self.get_option_ids("")), 20)
+
+    def test_requires_manager(self):
+        student = baker.make(UserProfile, email="student@institution.example.com")
+        self.app.get(self.url, user=student, status=403)
