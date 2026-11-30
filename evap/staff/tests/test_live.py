@@ -433,6 +433,38 @@ class QuestionnaireEditLiveTest(LiveServerTest):
         database_order = [a.order for a in self.assignments]
         self.assertEqual(database_order, expected_order)
 
+    def test_reuse_question_dialog_focus_and_enter(self):
+        other_question = baker.make(
+            Question, text_de="Wiederverwendbar", text_en="Reusable", type=QuestionType.POSITIVE_LIKERT
+        )
+
+        with self.enter_staff_mode():
+            self.selenium.get(self.url)
+            self.selenium.execute_script("""
+                window.reuseQuestionConfirmed = null;
+                document.getElementById("reuse-question-modal").addEventListener("confirmed", () => {
+                    window.reuseQuestionConfirmed = document.getElementById("reuse-question-select").value;
+                });
+            """)
+            self.selenium.find_element(By.CSS_SELECTOR, "#reuse-question-modal [slot=show-button]").click()
+
+            search_input = self.selenium.find_element(By.ID, "reuse-question-select-ts-control")
+            self.wait.until(lambda driver: driver.switch_to.active_element == search_input)
+
+            search_input.send_keys("wiederverwend")
+            self.wait.until(
+                visibility_of_element_located(
+                    (By.CSS_SELECTOR, f"#reuse-question-select-ts-dropdown [data-value='{other_question.pk}']")
+                )
+            )
+            search_input.send_keys(Keys.ENTER)
+
+            self.wait.until(
+                lambda driver: driver.execute_script("return window.reuseQuestionConfirmed") == str(other_question.pk)
+            )
+            # the questionnaire form must not have been submitted
+            self.assertEqual(self.selenium.current_url, self.url)
+
 
 class TextAnswerEditLiveTest(LiveServerTest):
     def test_edit_textanswer_redirect(self):

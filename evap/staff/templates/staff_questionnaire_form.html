@@ -56,13 +56,6 @@
                                         {% include 'bootstrap_form_field_widget.html' with field=form_element.question_form.text_de %}
                                         {% include 'bootstrap_form_errors.html' with errors=form_element.non_field_errors %}
                                         {% include 'bootstrap_form_errors.html' with errors=form_element.question_form.non_field_errors %}
-                                        {# TODO(EVAP-457): temporary debug output #}
-                                        {% if form_element.instance.pk %}
-                                            <div class="form-text">
-                                                is_in_use:
-                                                <code>{{ form_element.question_form.instance.is_in_use }}</code>
-                                            </div>
-                                        {% endif %}
                                     </td>
                                     <td>
                                         {% include 'bootstrap_form_field_widget.html' with field=form_element.question_form.text_en %}
@@ -116,7 +109,19 @@
                         <confirmation-modal id="reuse-question-modal">
                             <span slot="title">{% translate 'Reuse existing question' %}</span>
                             <span slot="action-text">{% translate 'Add question' %}</span>
-                            <a slot="show-button" href="javascript:void(0)" class="ms-3">{% translate 'Reuse existing question' %}</a>
+                            <div slot="question" style="width: 70ch; max-width: 100%">
+                                <select
+                                    id="reuse-question-select"
+                                    class="no-tomselect"
+                                    data-options-url="{% url 'staff:question_options' %}"
+                                >
+                                </select>
+                            </div>
+                            <a
+                                slot="show-button"
+                                href="javascript:void(0)"
+                                class="ms-3"
+                            >{% translate 'Reuse existing question' %}</a>
                         </confirmation-modal>
                     {% endif %}
                 </div>
@@ -158,6 +163,51 @@
             makeFormSortable("question_table", "question_assignments", rowChanged, rowAdded, true, true);
 
             document.querySelector("#question_table .dynamic-form-add td")?.append(document.getElementById("reuse-question-modal"));
+
+            const reuseQuestionSelect = document.getElementById("reuse-question-select");
+            applyTomSelect([reuseQuestionSelect], {
+                valueField: "id",
+                labelField: "text",
+                // filtering happens in the backend, this only narrows down options loaded for earlier queries
+                searchField: ["text_de", "text_en"],
+                maxOptions: 20,
+                preload: "focus",
+                load: (query, callback) => {
+                    const url = new URL(reuseQuestionSelect.dataset.optionsUrl, window.location.href);
+                    url.searchParams.set("query", query);
+                    fetch(url)
+                        .then(response => response.json())
+                        .then(json => callback(json.options))
+                        .catch(() => callback());
+                },
+                render: {
+                    option: (data, escape) => `
+                        <div>
+                            <div>${ escape(data.text_de) }</div>
+                            <div class="small text-secondary">${ escape(data.text_en) }</div>
+                        </div>`,
+                    item: (data, escape) => `<div>${ escape(data.text) }</div>`,
+                    no_results: () => '<div class="no-results">{% translate "No results found" %}</div>',
+                },
+            });
+
+            const reuseQuestionModal = document.getElementById("reuse-question-modal");
+            // the modal itself focuses its cancel button when opening, so this has to run after its own click handler
+            reuseQuestionModal.querySelector("[slot=show-button]").addEventListener("click", () => {
+                reuseQuestionSelect.tomselect.focus();
+            });
+            // TomSelect handles Enter first and selects the active option, so a single Enter selects and confirms
+            reuseQuestionSelect.tomselect.control_input.addEventListener("keydown", event => {
+                if (event.key !== "Enter") {
+                    return;
+                }
+                // the select lives inside the questionnaire form, which must not be submitted
+                event.preventDefault();
+                if (reuseQuestionSelect.value) {
+                    const confirmButton = reuseQuestionModal.dialog.querySelector("[data-event-type=confirm]");
+                    reuseQuestionModal.dialogForm.requestSubmit(confirmButton);
+                }
+            });
         </script>
     {% endif %}
 {% endblock %}
