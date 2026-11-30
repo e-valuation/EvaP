@@ -227,6 +227,13 @@
                 if (!textanswersCheckbox.disabled) {
                     textanswersCheckbox.checked = question.allows_additional_textanswers;
                 }
+                // place the question in front of empty rows such as the formset's extra row, the order is taken
+                // from the position in the table when submitting
+                let firstEmptyRow = row;
+                while (firstEmptyRow.previousElementSibling?.matches("tr.sortable") && !rowChanged(firstEmptyRow.previousElementSibling)) {
+                    firstEmptyRow = firstEmptyRow.previousElementSibling;
+                }
+                firstEmptyRow.before(row);
             });
         </script>
     {% endif %}

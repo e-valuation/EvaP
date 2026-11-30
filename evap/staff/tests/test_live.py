@@ -23,7 +23,7 @@ from evap.evaluation.models import (
     TextAnswer,
     UserProfile,
 )
-from evap.evaluation.tests.tools import LiveServerTest, classes_of_element
+from evap.evaluation.tests.tools import LiveServerTest, classes_of_element, get_open_modals
 
 
 class EvaluationEditLiveTest(LiveServerTest):
@@ -469,13 +469,13 @@ class QuestionnaireEditLiveTest(LiveServerTest):
             # the questionnaire form must not have been submitted
             self.assertEqual(self.selenium.current_url, self.url)
 
-            # the question has been added as a new row behind the existing ones
+            # the question has been added as a new row in front of the formset's empty extra row
             text_en_fields = self.selenium.find_elements(By.CSS_SELECTOR, "#question_table tr.sortable [id$=-text_en]")
             self.assertEqual(
                 [field.get_attribute("value") for field in text_en_fields],
-                ["Q0", "Q1", "Q2", "Q3", "Q4", "", "Reusable"],  # the formset's extra row stays empty
+                ["Q0", "Q1", "Q2", "Q3", "Q4", "Reusable", ""],
             )
-            prefix = text_en_fields[6].get_attribute("id").removesuffix("-text_en")
+            prefix = text_en_fields[5].get_attribute("id").removesuffix("-text_en")
             self.assertEqual(
                 self.selenium.find_element(By.ID, f"{prefix}-text_de").get_attribute("value"), "Wiederverwendbar"
             )
@@ -487,6 +487,16 @@ class QuestionnaireEditLiveTest(LiveServerTest):
                 str(QuestionType.POSITIVE_YES_NO),
             )
             self.assertFalse(self.selenium.find_element(By.ID, f"{prefix}-allows_additional_textanswers").is_selected())
+
+            # the dialog blocks the page until its closing animation has finished
+            self.wait.until(lambda driver: not get_open_modals(driver, By.ID, "reuse-question-modal"))
+            self.selenium.find_element(By.ID, "questionnaire-save-btn").click()
+            self.wait.until(lambda driver: driver.current_url != self.url)
+
+        self.assertEqual(
+            list(self.questionnaire.question_assignments.values_list("question__text_en", flat=True)),
+            ["Q0", "Q1", "Q2", "Q3", "Q4", "Reusable"],
+        )
 
 
 class TextAnswerEditLiveTest(LiveServerTest):
