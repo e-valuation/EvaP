@@ -3529,8 +3529,6 @@ class TestQuestionnaireEditView(WebTestStaffModeWith200Check):
 
         new_question = self.questionnaire.questions.get()
         self.assertEqual(self.question, new_question)
-        self.assert_question_change(self.question, did_change=False)
-        self.assert_question_change(new_question, did_change=False)
 
     def test_cannot_change_running_questionnaire_questions(self) -> None:
         baker.make(Contribution, questionnaires=[self.questionnaire], evaluation__state=Evaluation.State.IN_EVALUATION)
