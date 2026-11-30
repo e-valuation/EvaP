@@ -18,24 +18,30 @@
 {% endblock %}
 
 {% block content %}
-    <div class="mb-3">
-        <div class="card mb-2">
-            <div class="card-header">
-                Card
+    <div class="row mb-3">
+        <div class="col-4">
+            <div class="card mb-2">
+                <div class="card-header">
+                    Card
+                </div>
+                <div class="card-body"></div>
             </div>
-            <div class="card-body"></div>
         </div>
-        <div class="card card-outline-primary mb-2">
-            <div class="card-header">
-                Outline Primary
+        <div class="col-4">
+            <div class="card card-outline-primary mb-2">
+                <div class="card-header">
+                    Outline Primary
+                </div>
+                <div class="card-body"></div>
             </div>
-            <div class="card-body"></div>
         </div>
-        <div class="card card-outline-warning">
-            <div class="card-header">
-                Outline Warning
+        <div class="col-4">
+            <div class="card card-outline-warning">
+                <div class="card-header">
+                    Outline Warning
+                </div>
+                <div class="card-body"></div>
             </div>
-            <div class="card-body"></div>
         </div>
     </div>
     <div class="card mb-3">
@@ -197,6 +203,214 @@
                     </div>
                 </div>
             </div>
+            <div class="row pt-2">
+                <div class="col-3">
+                    <div class="btn-switch btn-switch my-auto d-print-none">
+                        <div class="btn-switch-label">
+                            Label
+                        </div>
+                        <div class="btn-switch btn-group">
+                            <span class="btn btn-sm btn-light disabled">
+                                Disabled
+                            </span>
+                            <span class="btn btn-sm btn-light active">
+                                Active
+                            </span>
+                            <span class="btn btn-sm btn-light">
+                                Button
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-3">
+                    <div class="btn-switch btn-switch-light my-auto d-print-none">
+                        <div class="btn-switch-label">
+                            Label
+                        </div>
+                        <div class="btn-switch btn-group">
+                            <span class="btn btn-sm btn-light disabled">
+                                Disabled
+                            </span>
+                            <span class="btn btn-sm btn-light active">
+                                Active
+                            </span>
+                            <span class="btn btn-sm btn-light">
+                                Button
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card mb-3">
+        <div class="card-header">
+            Filter buttons
+        </div>
+        <div class="card-body">
+            <div class="btn-switch mb-2" id="evaluation-filter-buttons">
+                <div class="btn-switch-label my-auto pe-0">Filter</div>
+                <div>
+                    <div class="btn-switch btn-group icon-buttons">
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-light"
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="top"
+                            title="In preparation"
+                        >
+                            <span class="fas fa-circle icon-primary"></span>
+                            <span class="badge rounded-pill badge-btn">5</span>
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-light"
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="top"
+                            title="Awaiting editor review"
+                        >
+                            <span class="far fa-square icon-gray"></span>
+                            <span class="badge rounded-pill badge-btn">3</span>
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-light"
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="top"
+                            title="Approved by editor, awaiting manager review"
+                        >
+                            <span class="far fa-square-check icon-primary"></span>
+                            <span class="badge rounded-pill badge-btn">1</span>
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-light"
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="top"
+                            title="Approved by manager"
+                        >
+                            <span class="far fa-square-check icon-success"></span>
+                            <span class="badge rounded-pill badge-btn">15</span>
+                        </button>
+                    </div>
+                    <div class="btn-switch btn-group icon-buttons">
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-light"
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="top"
+                            title="Evaluation did not start yet"
+                        >
+                            <span class="fas fa-pause icon-gray"></span>
+                            <span class="badge rounded-pill badge-btn">11</span>
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-light"
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="top"
+                            title="In evaluation"
+                        >
+                            <span class="fas fa-play icon-gray"></span>
+                            <span class="badge rounded-pill badge-btn">4</span>
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-light"
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="top"
+                            title="Evaluated"
+                        >
+                            <span class="fas fa-stop icon-success"></span>
+                            <span class="badge rounded-pill badge-btn">9</span>
+                        </button>
+                    </div>
+                    <div class="btn-switch btn-group icon-buttons">
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-light"
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="top"
+                            title="No text answers available or evaluation not yet finished"
+                        >
+                            <span class="fas fa-comment icon-gray"></span>
+                            <span class="badge rounded-pill badge-btn">20</span>
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-light"
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="top"
+                            title="Text answers awaiting review"
+                        >
+                            <span class="fas fa-comment icon-primary"></span>
+                            <span class="badge rounded-pill badge-btn">1</span>
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-light"
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="top"
+                            title="Text answers awaiting urgent review because grading process is finished"
+                        >
+                            <span class="fas fa-comment icon-danger"></span>
+                            <span class="badge rounded-pill badge-btn-zero">0</span>
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-light"
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="top"
+                            title="Text answers reviewed"
+                        >
+                            <span class="fas fa-comment icon-success"></span>
+                            <span class="badge rounded-pill badge-btn">3</span>
+                        </button>
+                    </div>
+                    <div class="btn-switch btn-group icon-buttons">
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-light"
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="top"
+                            title="Evaluation not finished"
+                        >
+                            <span class="fas fa-chart-simple icon-gray"></span>
+                            <span class="badge rounded-pill badge-btn">17</span>
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-light"
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="top"
+                            title="Results not yet published"
+                        >
+                            <span class="fas fa-chart-simple icon-primary"></span>
+                            <span class="badge rounded-pill badge-btn">1</span>
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-light"
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="top"
+                            title="Results not yet published although grading process is finished"
+                        >
+                            <span class="fas fa-chart-simple icon-danger"></span>
+                            <span class="badge rounded-pill badge-btn">1</span>
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-sm btn-light"
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="top"
+                            title="Results published"
+                        >
+                            <span class="fas fa-chart-simple icon-success"></span>
+                            <span class="badge rounded-pill badge-btn">5</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
     <div class="card mb-3">
@@ -303,8 +517,36 @@
                         </label>
                     </div>
                 </div>
+                <div class="vote-answer-buttons pt-2">
+                    <div class="vote-inputs vote-type-unipolar btn-group" data-bs-toggle="buttons">
+                        <input class="btn-check" type="radio" value="1" autocomplete="off" checked="checked" />
+                        <label class="btn btn-sm vote-btn vote-btn-green d-flex">
+                            <span class="m-auto vote-btn-text">Strongly<br />agree </span>
+                        </label>
+                        <input class="btn-check" type="radio" value="2" autocomplete="off" checked="checked" />
+                        <label class="btn btn-sm vote-btn vote-btn-lime d-flex">
+                            <span class="m-auto vote-btn-text">Agree </span>
+                        </label>
+                        <input class="btn-check" type="radio" value="3" autocomplete="off" checked="checked" />
+                        <label class="btn btn-sm vote-btn vote-btn-yellow d-flex">
+                            <span class="m-auto vote-btn-text">Neutral </span>
+                        </label>
+                        <input class="btn-check" type="radio" value="4" autocomplete="off" checked="checked" />
+                        <label class="btn btn-sm vote-btn vote-btn-orange d-flex">
+                            <span class="m-auto vote-btn-text">Disagree </span>
+                        </label>
+                        <input class="btn-check" type="radio" value="5" autocomplete="off" checked="checked" />
+                        <label class="btn btn-sm vote-btn vote-btn-red d-flex">
+                            <span class="m-auto vote-btn-text">Strongly<br />disagree </span>
+                        </label>
+                        <input class="btn-check" type="radio" value="6" autocomplete="off" checked="checked" />
+                        <label class="btn btn-sm vote-btn vote-btn-gray d-flex">
+                            <span class="m-auto vote-btn-text">No answer </span>
+                        </label>
+                    </div>
+                </div>
             </div>
-            <div class="row">
+            <div class="row pt-2">
                 <div class="vote-question">
                     Bipolar
                 </div>
@@ -344,8 +586,44 @@
                         </label>
                     </div>
                 </div>
+                <div class="vote-answer-buttons pt-2">
+                    <div class="vote-inputs vote-type-bipolar btn-group" data-bs-toggle="buttons">
+                        <input class="btn-check" type="radio" value="-3" autocomplete="off" checked="checked" />
+                        <label class="btn btn-sm vote-btn vote-btn-red d-flex">
+                            <span class="m-auto vote-btn-text">Way too<br />small</span>
+                        </label>
+                        <input class="btn-check" type="radio" value="-2" autocomplete="off" checked="checked" />
+                        <label class="btn btn-sm vote-btn vote-btn-orange d-flex">
+                            <span class="m-auto vote-btn-text">Too<br />small</span>
+                        </label>
+                        <input class="btn-check" type="radio" value="-1" autocomplete="off" checked="checked" />
+                        <label class="btn btn-sm vote-btn vote-btn-lime d-flex">
+                            <span class="m-auto vote-btn-text">Slightly too<br />small</span>
+                        </label>
+                        <input class="btn-check" type="radio" value="0" autocomplete="off" checked="checked" />
+                        <label class="btn btn-sm vote-btn vote-btn-green d-flex">
+                            <span class="m-auto vote-btn-text">Ideal</span>
+                        </label>
+                        <input class="btn-check" type="radio" value="1" autocomplete="off" checked="checked" />
+                        <label class="btn btn-sm vote-btn vote-btn-lime d-flex">
+                            <span class="m-auto vote-btn-text">Slightly too<br />large</span>
+                        </label>
+                        <input class="btn-check" type="radio" value="2" autocomplete="off" checked="checked" />
+                        <label class="btn btn-sm vote-btn vote-btn-orange d-flex">
+                            <span class="m-auto vote-btn-text">Too<br />large</span>
+                        </label>
+                        <input class="btn-check" type="radio" value="3" autocomplete="off" checked="checked" />
+                        <label class="btn btn-sm vote-btn vote-btn-red d-flex">
+                            <span class="m-auto vote-btn-text">Way too<br />large</span>
+                        </label>
+                        <input class="btn-check" type="radio" value="6" autocomplete="off" checked="checked" />
+                        <label class="btn btn-sm vote-btn vote-btn-gray d-flex">
+                            <span class="m-auto vote-btn-text">No answer</span>
+                        </label>
+                    </div>
+                </div>
             </div>
-            <div class="row">
+            <div class="row pt-2">
                 <div class="vote-question">
                     Yes-No
                 </div>
@@ -365,6 +643,22 @@
                         </label>
                     </div>
                 </div>
+                <div class="vote-answer-buttons pt-2">
+                    <div class="vote-inputs vote-type-yes-no btn-group" data-bs-toggle="buttons">
+                        <input class="btn-check" type="radio" value="1" autocomplete="off" checked="checked" />
+                        <label class="btn btn-sm vote-btn vote-btn-green d-flex">
+                            <span class="m-auto vote-btn-text">Yes</span>
+                        </label>
+                        <input class="btn-check" type="radio" value="5" autocomplete="off" checked="checked" />
+                        <label class="btn btn-sm vote-btn vote-btn-red d-flex">
+                            <span class="m-auto vote-btn-text">No</span>
+                        </label>
+                        <input class="btn-check" type="radio" value="6" autocomplete="off" checked="checked" />
+                        <label class="btn btn-sm vote-btn vote-btn-gray d-flex">
+                            <span class="m-auto vote-btn-text">No answer</span>
+                        </label>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -379,8 +673,148 @@
             <div class="mb-3">
                 {% include 'progress_bar.html' with done=7 total=7 icon='user' %}
             </div>
-            <div>
+            <div class="mb-3">
                 {% include 'progress_bar.html' with done=1 total=8 warning=True %}
+            </div>
+            <div
+                class="rewards-progress-bar"
+                data-bs-toggle="tooltip"
+                data-bs-placement="top"
+                data-fallback-placement='["bottom"]'
+                title="<span class='progress-tooltip-icon'></span> Plain<br>
+                <span class='progress-tooltip-icon background-striped'></span> Striped"
+            >
+                <span class="progress-container">
+                    <span class="progress m-0">
+                        <span class="progress-bar width-percent-13"></span>
+                        <span class="progress-bar background-striped width-percent-7"></span>
+                        <span class="progress-bartext">Plain/Striped</span>
+                    </span>
+                </span>
+                <div class="position-relative progress-step progress-step-bottom left-percent-0">
+                    <div class="progress-step-number">0</div>
+                </div>
+                <div class="position-relative progress-step progress-step-bottom left-percent-13">
+                    <div class="progress-step-number">13</div>
+                    <div class="progress-step-label">Unlucky</div>
+                </div>
+                <div class="position-relative progress-step progress-step-top left-percent-42">
+                    <div class="progress-step-number">42</div>
+                    <div class="progress-step-label">Answer</div>
+                </div>
+                <div class="position-relative progress-step progress-step-bottom left-percent-50">
+                    <div class="progress-step-number">50</div>
+                    <div class="progress-step-label">Half</div>
+                </div>
+                <div class="position-relative progress-step progress-step-bottom left-percent-100">
+                    <div class="progress-step-number">100</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card mb-3">
+        <div class="card-header">
+            Distribution bars
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-5">
+                    {% spaceless %}
+                        <div
+                            class="result-widget d-flex"
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="left"
+                            title="<p>
+                        <span class='vote-text-green fas fa-fw-absolute fa-square'></span>
+                        Strongly agree: 4/12 (33.3%)<br />
+                        <span class='vote-text-lime fas fa-fw-absolute fa-square'></span>
+                        Agree: 3/12 (25.0%)<br />
+                        <span class='vote-text-yellow fas fa-fw-absolute fa-square'></span>
+                        Neutral: 2/12 (16.7%)<br />
+                        <span class='vote-text-orange fas fa-fw-absolute fa-square'></span>
+                        Disagree: 1/12 (8.3%)<br />
+                        <span class='vote-text-red fas fa-fw-absolute fa-square'></span>
+                        Strongly disagree: 2/12 (16.7%)
+                        </p>"
+                        >
+                            <div class="distribution-bar-container">
+                                <div class="distribution-bar vote-type-unipolar">
+                                    <div class="vote-bg-green" style="width: 33.3%">&nbsp;</div>
+                                    <div class="vote-bg-lime" style="width: 25.0%">&nbsp;</div>
+                                    <div class="vote-bg-yellow" style="width: 16.7%">&nbsp;</div>
+                                    <div class="vote-bg-orange" style="width: 8.3%">&nbsp;</div>
+                                    <div class="vote-bg-red" style="width: 16.7%">&nbsp;</div>
+                                </div>
+                            </div>
+                            <div
+                                class="badge-grade ms-2"
+                                style="background-color: var(--evap-grade-color-25); color: var(--evap-grade-text-color-25)"
+                            >
+                                2.5
+                            </div>
+                            <div class="badge-participants badge-participants-10 ms-2 ms-lg-3">
+                                <span class="fas fa-user"></span>
+                                42
+                            </div>
+                        </div>
+                    {% endspaceless %}
+                </div>
+                <div class="col-2"></div>
+                <div class="col-5">
+                    {% spaceless %}
+                        <div
+                            class="result-widget d-flex"
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="left"
+                            title="<p>
+                            <span class='vote-text-red fas fa-fw-absolute fa-caret-down pole-icon'></span>
+                            Way too slow: 1/34 (2.9%)<br />
+                            <span class='vote-text-orange fas fa-fw-absolute fa-caret-down pole-icon'></span>
+                            Too slow: 2/34 (5.9%)<br />
+                            <span class='vote-text-lime fas fa-fw-absolute fa-caret-down pole-icon'></span>
+                            Slightly too slow: 7/34 (20.6%)<br />
+                            <span class='vote-text-green fas fa-fw-absolute fa-square'></span>
+                            Ideal: 18/34 (52.9%)<br />
+                            <span class='vote-text-lime fas fa-fw-absolute fa-caret-up pole-icon'></span>
+                            Slightly too fast: 3/34 (8.8%)<br />
+                            <span class='vote-text-orange fas fa-fw-absolute fa-caret-up pole-icon'></span>
+                            Too fast: 1/34 (2.9%)<br />
+                            <span class='vote-text-red fas fa-fw-absolute fa-caret-up pole-icon'></span>
+                            Way too fast: 2/34 (5.9%)
+                            </p>"
+                        >
+                            <div class="distribution-bar-container">
+                                <div class="distribution-bar vote-type-bipolar" style="left: 22.1%">
+                                    <div class="vote-bg-red" style="width: 2.9%">&nbsp;</div>
+                                    <div class="vote-bg-orange" style="width: 5.9%">&nbsp;</div>
+                                    <div class="vote-bg-lime" style="width: 20.6%">&nbsp;</div>
+                                    <div class="vote-bg-green" style="width: 52.9%">&nbsp;</div>
+                                    <div class="vote-bg-lime" style="width: 8.8%">&nbsp;</div>
+                                    <div class="vote-bg-orange" style="width: 2.9%">&nbsp;</div>
+                                    <div class="vote-bg-red" style="width: 5.9%">&nbsp;</div>
+                                </div>
+                                <div class="left">
+                                    <span class="pole-icon fas fa-caret-down"></span>
+                                    <span class="adjective">Slow</span>
+                                </div>
+                                <span class="middle"></span>
+                                <div class="right">
+                                    <span class="adjective">Fast</span>
+                                    <span class="pole-icon fas fa-caret-up"></span>
+                                </div>
+                            </div>
+                            <div
+                                class="badge-grade ms-2"
+                                style="background-color: var(--evap-grade-color-20); color: var(--evap-grade-text-color-20)"
+                            >
+                                2.0
+                            </div>
+                            <div class="badge-participants badge-participants-10 ms-2 ms-lg-3">
+                                <span class="fas fa-user"></span> 34
+                            </div>
+                        </div>
+                    {% endspaceless %}
+                </div>
             </div>
         </div>
     </div>
@@ -428,6 +862,31 @@
                             </div>
                         </td>
                     </tr>
+                    <tr class="evaluation-row">
+                        <td>
+                            Evaluation row
+                        </td>
+                        <td>
+                            Signals a row being in the next indent level.
+                        </td>
+                        <td>
+                            <div
+                                class="d-flex"
+                                data-bs-toggle="tooltip"
+                                data-bs-placement="left"
+                                title="Not enough answers were given."
+                            >
+                                <div class="distribution-bar-container">
+                                    <div class="distribution-bar distribution-bar-disabled text-center">
+                                        <span class="far fa-eye-slash"></span>
+                                    </div>
+                                </div>
+                                <div class="badge-grade badge-disabled ms-2">
+                                    <span class="far fa-eye-slash"></span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
                     <tr class="table-total-stats">
                         <td>
                             Total Stats
@@ -444,7 +903,7 @@
                             Hover edit or vote buttons
                         </td>
                         <td>
-                            Hightlight the row and the primary button when hovering, except when a secondary button is
+                            Highlight the row and the primary button when hovering, except when a secondary button is
                             hovered.
                         </td>
                         <td>
@@ -461,7 +920,7 @@
                             Hover results
                         </td>
                         <td>
-                            Hightlight the row, distribution bar and grade badge when hovering.
+                            Highlight the row, distribution bar and grade badge when hovering.
                         </td>
                         <td>
                             <div class="d-flex">
@@ -474,6 +933,7 @@
                                             <div class="vote-bg-orange width-percent-6">&nbsp;</div>
                                             <div class="vote-bg-red width-percent-3">&nbsp;</div>
                                         </div>
+                                        <span class="right">42%</span>
                                     </div>
                                 {% endspaceless %}
                                 <div
@@ -531,6 +991,61 @@
                 <div id="collapse" class="collapse show">
                     <div class="card-body">
                         Content
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card mb-3">
+        <div class="card-header">
+            Accordion
+        </div>
+        <div class="card-body">
+            <div class="accordion accordion-flush" id="accordion">
+                <h4>Title</h4>
+                <div class="accordion-item mb-1">
+                    <h2 class="accordion-header">
+                        <button
+                            class="accordion-button"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#faq-1-a"
+                        >
+                            Question 1
+                        </button>
+                    </h2>
+                    <div id="faq-1-a" class="accordion-collapse collapse show" data-bs-parent="#accordion">
+                        <div class="accordion-body">Answer 1</div>
+                    </div>
+                </div>
+                <div class="accordion-item mb-1">
+                    <h2 class="accordion-header">
+                        <button
+                            class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#faq-2-a"
+                        >
+                            Question 2
+                        </button>
+                    </h2>
+                    <div id="faq-2-a" class="accordion-collapse collapse" data-bs-parent="#accordion">
+                        <div class="accordion-body">Answer 2</div>
+                    </div>
+                </div>
+                <div class="accordion-item mb-1">
+                    <h2 class="accordion-header">
+                        <button
+                            class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#faq-3-a"
+                        >
+                            Question 3
+                        </button>
+                    </h2>
+                    <div id="faq-3-a" class="accordion-collapse collapse" data-bs-parent="#accordion">
+                        <div class="accordion-body">Answer 3</div>
                     </div>
                 </div>
             </div>
