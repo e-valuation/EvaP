@@ -3520,15 +3520,17 @@ class TestQuestionnaireEditView(WebTestStaffModeWith200Check):
         self.assertEqual(questionnaire.type, Questionnaire.Type.TOP)
         self.assertTrue(assignment.counts_for_grade)
 
-    def test_copy_on_write_used_question(self) -> None:
-        baker.make(QuestionAssignment, question=self.question, counts_for_grade=False)
+    def test_already_used_question_is_not_changed(self) -> None:
+        qa1 = baker.make(QuestionAssignment, question=self.question, counts_for_grade=False)
+        qa2 = baker.make(QuestionAssignment, question=self.question, counts_for_grade=False)
+        baker.make(Contribution, questionnaires=[qa2.questionnaire], evaluation__state=Evaluation.State.EVALUATED)
 
         self.change_question().follow()
 
         new_question = self.questionnaire.questions.get()
-        self.assertNotEqual(self.question, new_question)
+        self.assertEqual(self.question, new_question)
         self.assert_question_change(self.question, did_change=False)
-        self.assert_question_change(new_question)
+        self.assert_question_change(new_question, did_change=False)
 
     def test_cannot_change_running_questionnaire_questions(self) -> None:
         baker.make(Contribution, questionnaires=[self.questionnaire], evaluation__state=Evaluation.State.IN_EVALUATION)

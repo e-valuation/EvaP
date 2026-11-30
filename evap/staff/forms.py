@@ -939,8 +939,8 @@ class QuestionForm(forms.ModelForm):
         return self.cleaned_data
 
     def save(self, *args, **kwargs) -> Question:
-        if self.instance.pk and self.instance.questionnaires.count() > 1 and self.has_changed():
-            self.instance.pk = None  # copy on write
+        if self.instance.pk and self.instance.is_in_use:
+            return self.instance
         return super().save(*args, **kwargs)
 
 
