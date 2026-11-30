@@ -57,8 +57,8 @@ from evap.evaluation.models import (
     FaqSection,
     Infotext,
     Program,
-    QuestionAssignment,
     Question,
+    QuestionAssignment,
     Questionnaire,
     RatingAnswerCounter,
     Semester,
@@ -2755,7 +2755,14 @@ def question_options(request: HttpRequest) -> JsonResponse:
         questions = questions.filter(Q(text_de__icontains=query) | Q(text_en__icontains=query))
 
     options = [
-        {"id": question.pk, "text": question.text, "text_de": question.text_de, "text_en": question.text_en}
+        {
+            "id": question.pk,
+            "text": question.text,
+            "text_de": question.text_de,
+            "text_en": question.text_en,
+            "type": question.type,
+            "allows_additional_textanswers": question.allows_additional_textanswers,
+        }
         for question in questions[:QUESTION_OPTIONS_LIMIT]
     ]
     return JsonResponse({"options": options})

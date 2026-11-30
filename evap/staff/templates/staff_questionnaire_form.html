@@ -154,11 +154,13 @@
                 const nameEn = row.querySelector('textarea[id$=-text_en]')?.value;
                 return nameDe || nameEn;
             };
+            let lastAddedRow = null;
             const rowAdded = function(row) {
                 row.querySelectorAll('a.btn-secondary').forEach(el => {
                     el.remove();
                 });
                 applyTomSelect(row.querySelectorAll("select"));
+                lastAddedRow = row;
             };
             makeFormSortable("question_table", "question_assignments", rowChanged, rowAdded, true, true);
 
@@ -194,6 +196,7 @@
             const reuseQuestionModal = document.getElementById("reuse-question-modal");
             // the modal itself focuses its cancel button when opening, so this has to run after its own click handler
             reuseQuestionModal.querySelector("[slot=show-button]").addEventListener("click", () => {
+                reuseQuestionSelect.tomselect.clear();
                 reuseQuestionSelect.tomselect.focus();
             });
             // TomSelect handles Enter first and selects the active option, so a single Enter selects and confirms
@@ -206,6 +209,23 @@
                 if (reuseQuestionSelect.value) {
                     const confirmButton = reuseQuestionModal.dialog.querySelector("[data-event-type=confirm]");
                     reuseQuestionModal.dialogForm.requestSubmit(confirmButton);
+                }
+            });
+            reuseQuestionModal.addEventListener("confirmed", () => {
+                const question = reuseQuestionSelect.tomselect.options[reuseQuestionSelect.value];
+                if (!question) {
+                    return;
+                }
+                document.querySelector("#question_table .add-row").click();  // calls rowAdded synchronously
+                const row = lastAddedRow;
+                row.querySelector("input[id$=-question]").value = question.id;
+                row.querySelector("textarea[id$=-text_de]").value = question.text_de;
+                row.querySelector("textarea[id$=-text_en]").value = question.text_en;
+                // fires a change event, so the checkboxes get enabled or disabled according to the type
+                row.querySelector("select[id$=-type]").tomselect.setValue(String(question.type));
+                const textanswersCheckbox = row.querySelector(".allow-textanswer-checkbox");
+                if (!textanswersCheckbox.disabled) {
+                    textanswersCheckbox.checked = question.allows_additional_textanswers;
                 }
             });
         </script>

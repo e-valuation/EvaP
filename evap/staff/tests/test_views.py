@@ -4424,6 +4424,8 @@ class TestQuestionOptionsView(WebTestStaffMode):
                     "text": self.question1.text,
                     "text_de": "Wie verständlich hat die Lehrperson den Stoff erklärt?",
                     "text_en": "How clearly did the lecturer explain the content?",
+                    "type": self.question1.type,
+                    "allows_additional_textanswers": self.question1.allows_additional_textanswers,
                 }
             ],
         )
