@@ -3521,7 +3521,7 @@ class TestQuestionnaireEditView(WebTestStaffModeWith200Check):
         self.assertTrue(assignment.counts_for_grade)
 
     def test_already_used_question_is_not_changed(self) -> None:
-        qa1 = baker.make(QuestionAssignment, question=self.question, counts_for_grade=False)
+        baker.make(QuestionAssignment, question=self.question, counts_for_grade=False)
         qa2 = baker.make(QuestionAssignment, question=self.question, counts_for_grade=False)
         baker.make(Contribution, questionnaires=[qa2.questionnaire], evaluation__state=Evaluation.State.EVALUATED)
 
