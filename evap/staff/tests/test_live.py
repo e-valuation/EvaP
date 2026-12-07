@@ -497,6 +497,9 @@ class QuestionnaireEditLiveTest(LiveServerTest):
             list(self.questionnaire.question_assignments.values_list("question__text_en", flat=True)),
             ["Q0", "Q1", "Q2", "Q3", "Q4", "Reusable"],
         )
+        # the existing question has been linked instead of being copied
+        self.assertEqual(self.questionnaire.question_assignments.last().question, other_question)
+        self.assertEqual(Question.objects.filter(text_en="Reusable").count(), 1)
 
 
 class TextAnswerEditLiveTest(LiveServerTest):

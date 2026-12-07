@@ -3530,6 +3530,47 @@ class TestQuestionnaireEditView(WebTestStaffModeWith200Check):
         new_question = self.questionnaire.questions.get()
         self.assertEqual(self.question, new_question)
 
+    def reuse_question(self, question: Question) -> DjangoWebtestResponse:
+        """Fill the formset's empty extra row like the reuse dialog does and submit the form."""
+        page = self.app.get(self.url, user=self.manager)
+        form = page.forms["questionnaire-form"]
+        form["question_assignments-1-question"].force_value(question.pk)
+        form["question_assignments-1-text_de"] = question.text_de
+        form["question_assignments-1-text_en"] = question.text_en
+        form["question_assignments-1-type"] = question.type
+        form["question_assignments-1-allows_additional_textanswers"] = question.allows_additional_textanswers
+        form["question_assignments-1-order"].force_value(1)
+        return form.submit()
+
+    def assert_question_reused(self, question: Question) -> None:
+        self.assertEqual(list(self.questionnaire.questions.order_by("assignments__order")), [self.question, question])
+        self.assertEqual(Question.objects.filter(text_en=question.text_en).count(), 1)
+
+    def test_reuse_unused_question(self) -> None:
+        question = baker.make(
+            Question, text_de="Wiederverwendbar", text_en="Reusable", type=QuestionType.POSITIVE_YES_NO
+        )
+
+        self.reuse_question(question).follow()
+
+        self.assert_question_reused(question)
+
+    def test_reuse_question_used_by_other_questionnaire(self) -> None:
+        question = baker.make(
+            Question, text_de="Wiederverwendbar", text_en="Reusable", type=QuestionType.POSITIVE_YES_NO
+        )
+        other_assignment = baker.make(QuestionAssignment, question=question)
+        baker.make(
+            Contribution,
+            questionnaires=[other_assignment.questionnaire],
+            evaluation__state=Evaluation.State.EVALUATED,
+        )
+
+        self.reuse_question(question).follow()
+
+        self.assert_question_reused(question)
+        self.assertEqual(question.questionnaires.count(), 2)
+
     def test_cannot_change_running_questionnaire_questions(self) -> None:
         baker.make(Contribution, questionnaires=[self.questionnaire], evaluation__state=Evaluation.State.IN_EVALUATION)
         self.change_question().follow()
