@@ -939,8 +939,8 @@ class QuestionForm(forms.ModelForm):
         return self.cleaned_data
 
     def save(self, *args, **kwargs) -> Question:
-        if self.instance.pk and self.instance.questionnaires.count() > 1 and self.has_changed():
-            self.instance.pk = None  # copy on write
+        if self.instance.pk and self.instance.is_in_use:
+            return self.instance
         return super().save(*args, **kwargs)
 
 
@@ -956,8 +956,9 @@ class QuestionAssignmentForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
-        if hasattr(self.instance, "question"):
-            kwargs["instance"] = self.instance.question
+        question = self.fields["question"].clean(self["question"].data) or getattr(self.instance, "question", None)
+        if question:
+            kwargs["instance"] = question
         self.question_form = QuestionForm(*args, **kwargs)
 
     def clean(self) -> dict[str, Any]:

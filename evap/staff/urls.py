@@ -62,6 +62,7 @@ urlpatterns = [
     path("questionnaire/update_indices", views.questionnaire_update_indices, name="questionnaire_update_indices"),
     path("questionnaire/questionnaire_visibility", views.questionnaire_visibility, name="questionnaire_visibility"),
     path("questionnaire/questionnaire_set_locked", views.questionnaire_set_locked, name="questionnaire_set_locked"),
+    path("question/options", views.question_options, name="question_options"),
 
     path("programs/", views.ProgramIndexView.as_view(), name="program_index"),
     path("programs/merge", views.program_merge_selection, name="program_merge_selection"),

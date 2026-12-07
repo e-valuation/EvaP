@@ -32,7 +32,7 @@ from django.db.models import (
 )
 from django.forms import BaseForm, formset_factory
 from django.forms.models import inlineformset_factory, modelformset_factory
-from django.http import Http404, HttpRequest, HttpResponse, HttpResponseBadRequest, HttpResponseRedirect
+from django.http import Http404, HttpRequest, HttpResponse, HttpResponseBadRequest, HttpResponseRedirect, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import translation
@@ -57,6 +57,7 @@ from evap.evaluation.models import (
     FaqSection,
     Infotext,
     Program,
+    Question,
     QuestionAssignment,
     Questionnaire,
     RatingAnswerCounter,
@@ -2741,3 +2742,27 @@ def enter_staff_mode(request: HttpRequest) -> HttpResponse:
 def exit_staff_mode(request: HttpRequest) -> HttpResponse:
     staff_mode.exit_staff_mode(request)
     return redirect("evaluation:index")
+
+
+QUESTION_OPTIONS_LIMIT = 20
+
+
+@manager_required
+def question_options(request: HttpRequest) -> JsonResponse:
+    query = request.GET.get("query", "").strip()
+    questions = Question.objects.order_by("-pk")
+    if query:
+        questions = questions.filter(Q(text_de__icontains=query) | Q(text_en__icontains=query))
+
+    options = [
+        {
+            "id": question.pk,
+            "text": question.text,
+            "text_de": question.text_de,
+            "text_en": question.text_en,
+            "type": question.type,
+            "allows_additional_textanswers": question.allows_additional_textanswers,
+        }
+        for question in questions[:QUESTION_OPTIONS_LIMIT]
+    ]
+    return JsonResponse({"options": options})
