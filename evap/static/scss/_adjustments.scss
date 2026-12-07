@@ -40,7 +40,6 @@ body, .fixed-top, .fixed-bottom, .is-fixed, .sticky-top {
     margin-bottom: 0;
 }
 
-// move accordion icon to the left
 .accordion-button {
     &:not(.collapsed) {
         &::before {
@@ -60,6 +59,23 @@ body, .fixed-top, .fixed-bottom, .is-fixed, .sticky-top {
         background-repeat: no-repeat;
         background-size: $accordion-icon-width;
         @include transition($accordion-icon-transition);
+    }
+}
+
+@include color-mode(dark) {
+    .accordion-button {
+        &:not(.collapsed) {
+            color: $evap-light-blue;
+            background-color: shade-color($primary, 40%);
+            &::before {
+                background-image: escape-svg($accordion-button-active-icon-dark);
+                transform: $accordion-icon-transform;
+            }
+        }
+
+        &::before {
+            background-image: escape-svg($accordion-button-icon-dark);
+        }
     }
 }
 
