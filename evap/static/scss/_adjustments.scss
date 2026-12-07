@@ -62,7 +62,6 @@ body, .fixed-top, .fixed-bottom, .is-fixed, .sticky-top {
     }
 }
 
-// Change Accordion header color in dark mode
 @include color-mode(dark) {
     .accordion-button {
         &:not(.collapsed) {
@@ -71,9 +70,9 @@ body, .fixed-top, .fixed-bottom, .is-fixed, .sticky-top {
             &::before {
                 background-image: escape-svg($accordion-button-active-icon-dark);
                 transform: $accordion-icon-transform;
-            } 
+            }
         }
-        
+
         &::before {
             background-image: escape-svg($accordion-button-icon-dark);
         }
