@@ -22,7 +22,12 @@ if nix --version &> /dev/null; then
     exit 1
 fi
 
-if apt-get --version &> /dev/null; then
+if [ "$(uname)" = Darwin ]; then
+    set -x
+    # The official installer also sets up and starts the launchd daemon
+    curl --proto '=https' --tlsv1.2 -L https://nixos.org/nix/install | sh
+    exit 0
+elif apt-get --version &> /dev/null; then
     set -x
     sudo apt-get update -y
     sudo apt-get install -y nix
