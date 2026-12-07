@@ -934,10 +934,9 @@ class QuestionForm(forms.ModelForm):
 
     def clean(self):
         super().clean()
-        if self.cleaned_data.get("allows_additional_textanswers") and self.cleaned_data.get("type") in [
-            QuestionType.TEXT,
-            QuestionType.HEADING,
-        ]:
+        if self.cleaned_data.get("allows_additional_textanswers") and not QuestionType.can_have_additional_textanswers(
+            self.cleaned_data.get("type")
+        ):
             raise ValidationError(_("Text and heading questions cannot allow additional text answers."))
         return self.cleaned_data
 
@@ -971,7 +970,7 @@ class QuestionAssignmentForm(forms.ModelForm):
         question_type = self.question_form.cleaned_data.get("type")
         if self.cleaned_data.get("counts_for_grade") and (questionnaire is not None and questionnaire.is_dropout):
             raise ValidationError(_("Dropout questionnaires cannot contain questions that count toward the grade."))
-        if self.cleaned_data.get("counts_for_grade") and (question_type in [QuestionType.TEXT, QuestionType.HEADING]):
+        if self.cleaned_data.get("counts_for_grade") and not QuestionType.can_count_for_grade(question_type):
             raise ValidationError(_("Text and heading questions cannot count toward the grade."))
         return self.cleaned_data
 

@@ -1325,7 +1325,7 @@ class Question(models.Model):
         ]
 
     def save(self, *args, **kwargs) -> None:
-        if self.type in [QuestionType.TEXT, QuestionType.HEADING]:
+        if not QuestionType.can_have_additional_textanswers(self.type):
             self.allows_additional_textanswers = False
             if "update_fields" in kwargs:
                 kwargs["update_fields"] = {"allows_additional_textanswers"}.union(kwargs["update_fields"])
@@ -1416,7 +1416,7 @@ class QuestionAssignment(models.Model):
     def save(self, *args, **kwargs):
         if self.counts_for_grade and self.questionnaire.is_dropout:
             raise IntegrityError("Questions in dropout questionnaires cannot count toward the grade.")
-        if self.counts_for_grade and self.question.type in [QuestionType.TEXT, QuestionType.HEADING]:
+        if self.counts_for_grade and not QuestionType.can_count_for_grade(self.question.type):
             raise IntegrityError("Text and heading questions cannot count toward the grade.")
 
         super().save(*args, **kwargs)
