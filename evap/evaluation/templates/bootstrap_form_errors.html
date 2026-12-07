@@ -1,3 +1,7 @@
 {% for error in errors %}
-    <span class="error-label">{{ error|escape }}</span>{% if not forloop.last %}<br />{% endif %}
+    <span
+        class="error-label"
+        {% if errors.field_id %}id="{{ errors.field_id }}_error"{% endif %}
+    >{{ error|escape }}</span>
+    {% if not forloop.last %}<br />{% endif %}
 {% endfor %}

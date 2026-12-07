@@ -77,7 +77,7 @@
                         >
                             {% translate 'Semesters' %}
                         </a>
-                        <div class="dropdown-menu" aria-labelledby="navbarSemestersDropdownMenuLink">
+                        <div class="dropdown-menu" aria-labelledby="navbarSemestersDropdownMenuLink" role="menu">
                             {% for semester in result_semesters %}
                                 <a
                                     class="dropdown-item"
@@ -107,7 +107,7 @@
                         >
                             {% translate 'Review' %}
                         </a>
-                        <div class="dropdown-menu" aria-labelledby="navbarReviewDropdownMenuLink">
+                        <div class="dropdown-menu" aria-labelledby="navbarReviewDropdownMenuLink" role="menu">
                             {% for semester in result_semesters %}
                                 <a
                                     class="dropdown-item"
@@ -147,7 +147,7 @@
                             aria-haspopup="true"
                             aria-expanded="false"
                         >{% translate 'Publish grades' %}</a>
-                        <div class="dropdown-menu" aria-labelledby="navbarPublishDropdownMenuLink">
+                        <div class="dropdown-menu" aria-labelledby="navbarPublishDropdownMenuLink" role="menu">
                             <a class="dropdown-item" href="{% url 'grades:index' %}">{% translate 'Semesters' %}</a>
                             {% for semester in grade_document_semesters %}
                                 <a
@@ -170,7 +170,7 @@
                             aria-haspopup="true"
                             aria-expanded="false"
                         >{% translate 'More' %}</a>
-                        <div class="dropdown-menu" aria-labelledby="navbarStaffDropdownMenuLink">
+                        <div class="dropdown-menu" aria-labelledby="navbarStaffDropdownMenuLink" role="menu">
                             <a
                                 class="dropdown-item"
                                 href="{% url 'staff:course_type_index' %}"
@@ -279,6 +279,7 @@
                 <div
                     class="dropdown-menu dropdown-menu-end dropdown-menu-tight"
                     aria-labelledby="navBarColorModeDropdownMenuLink"
+                    role="menu"
                 >
                     <label class="dropdown-item">
                         <input type="radio" class="form-check-input me-2" name="theme" value="light" />
@@ -318,6 +319,7 @@
                     <div
                         class="dropdown-menu dropdown-menu-end dropdown-menu-tight"
                         aria-labelledby="navbarUserDropdownMenuLink"
+                        role="menu"
                     >
                         <a
                             class="dropdown-item"

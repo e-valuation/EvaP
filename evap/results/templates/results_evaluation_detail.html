@@ -132,7 +132,7 @@
                     >
                         {% translate 'Grades' %}
                     </button>
-                    <div class="dropdown-menu" aria-labelledby="btnDownload">
+                    <div class="dropdown-menu" aria-labelledby="btnDownload" role="menu">
                         {% for grade_document in evaluation.course.grade_documents.all %}
                             <a
                                 class="dropdown-item"
