@@ -1258,6 +1258,14 @@ class QuestionType:
     NEGATIVE_YES_NO = 4
     HEADING = 5
 
+    @staticmethod
+    def can_have_additional_textanswers(question_type: int | None) -> bool:
+        return question_type not in [QuestionType.TEXT, QuestionType.HEADING]
+
+    @staticmethod
+    def can_count_for_grade(question_type: int | None) -> bool:
+        return question_type not in [QuestionType.TEXT, QuestionType.HEADING]
+
 
 class Question(models.Model):
     """A question including a type."""
