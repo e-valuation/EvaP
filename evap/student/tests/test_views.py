@@ -66,8 +66,8 @@ class TestStudentIndexView(WebTestWith200Check):
         GLOBAL_EVALUATION_PROGRESS_EXCLUDED_EVALUATION_IDS=[1043],
     )
     def test_global_evaluation_progress(self):
-        excluded_states = [state for state in Evaluation.State if state < Evaluation.State.APPROVED]
-        included_states = [state for state in Evaluation.State if state >= Evaluation.State.APPROVED]
+        excluded_states = [state for state in Evaluation.State if state < Evaluation.State.PREPARED]
+        included_states = [state for state in Evaluation.State if state >= Evaluation.State.PREPARED]
 
         users = baker.make(UserProfile, _quantity=20, _bulk_create=True)
         make_evaluation = partial(
