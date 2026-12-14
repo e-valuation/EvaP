@@ -26,12 +26,11 @@
                     <h5 class="card-title">{% translate 'Questions' %}</h5>
                     {{ formset.management_form }}
                     {% include 'bootstrap_form_errors.html' with errors=formset.non_form_errors %}
-                    <table id="question_table" class="table table-vertically-aligned mb-3">
+                    <table id="question_table" class="table table-vertically-aligned mb-3 staff-questionaire-form">
                         <thead>
                             <tr>
                                 <th></th>
-                                <th class="width-percent-37">{% translate 'Question text (German)' %}</th>
-                                <th class="width-percent-37">{% translate 'Question text (English)' %}</th>
+                                <th class="width-percent-74">{% translate 'Question text' %}</th>
                                 <th class="width-percent-20">{% translate 'Question type' %}</th>
                                 <th class="width-percent-6"></th>
                             </tr>
@@ -47,18 +46,25 @@
                                         <td></td>
                                     {% endif %}
                                     <td>
-                                        {% for hidden in form_element.hidden_fields %}
-                                            {{ hidden }}
-                                        {% endfor %}
-                                        {% for hidden in form_element.question_form.hidden_fields %}
-                                            {{ hidden }}
-                                        {% endfor %}
-                                        {% include 'bootstrap_form_field_widget.html' with field=form_element.question_form.text_de %}
-                                        {% include 'bootstrap_form_errors.html' with errors=form_element.non_field_errors %}
-                                        {% include 'bootstrap_form_errors.html' with errors=form_element.question_form.non_field_errors %}
-                                    </td>
-                                    <td>
-                                        {% include 'bootstrap_form_field_widget.html' with field=form_element.question_form.text_en %}
+                                        <div class="question-content">
+                                            <div class="question-content-textfields">
+                                                <div class="question-content-textfields-textfield">{% include 'bootstrap_form_field_widget.html' with field=form_element.question_form.text_de %}</div>
+                                                <div class="question-content-textfields-textfield">{% include 'bootstrap_form_field_widget.html' with field=form_element.question_form.text_en %}</div>
+                                            </div>
+
+                                            {% for hidden in form_element.hidden_fields %}
+                                                {{ hidden }}
+                                            {% endfor %}
+                                            {% for hidden in form_element.question_form.hidden_fields %}
+                                                {{ hidden }}
+                                            {% endfor %}
+                                            {% include 'bootstrap_form_errors.html' with errors=form_element.non_field_errors %}
+                                            {% include 'bootstrap_form_errors.html' with errors=form_element.question_form.non_field_errors %}
+
+                                            {% if form_element.question_form.instance.pk and form_element.question_form.instance.is_in_use %}
+                                                <small class="text-muted">Diese Frage wird in weiteren Fragebögen verwendet.</small>
+                                            {% endif %}
+                                        </div>
                                     </td>
                                     <td class="question-type d-inline-block">
                                         {% include 'bootstrap_form_field_widget.html' with field=form_element.question_form.type %}

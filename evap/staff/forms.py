@@ -932,6 +932,12 @@ class QuestionForm(forms.ModelForm):
             "text_en": forms.Textarea(attrs={"rows": 2}),
         }
 
+    def __init__(self, *args, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        if self.instance.pk and self.instance.is_in_use:
+            self.fields["text_de"].disabled = True
+            self.fields["text_en"].disabled = True
+
     def clean(self):
         super().clean()
         if self.cleaned_data.get("type") in [QuestionType.TEXT, QuestionType.HEADING]:
