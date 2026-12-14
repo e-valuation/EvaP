@@ -784,6 +784,8 @@ class Evaluation(LoggedModel):
         """Should be called only via Semester.archive"""
         if not self.participations_can_be_archived:
             raise NotArchivableError
+        if self.state == Evaluation.State.NEW:
+            self.participants.clear()
         if self._participant_count is not None:
             assert self._voter_count is not None
             assert self._voter_count == self.voters.count() and self._participant_count == self.participants.count()
