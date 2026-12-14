@@ -1,8 +1,8 @@
 import csv
 import datetime
+import itertools
 from abc import ABC, abstractmethod
 from io import BytesIO
-import itertools
 from typing import Literal
 from unittest.mock import MagicMock, Mock, PropertyMock, patch
 
@@ -3262,12 +3262,11 @@ class TestSemesterFlaggedTextAnswersView(WebTestStaffMode):
             contribution__evaluation=itertools.cycle(cls.evaluations),
             assignment__counts_for_grade=False,
             _quantity=9,
-            _bulk_create=True
+            _bulk_create=True,
         )
-        
 
         cls.flagged_answers = [cls.textanswers[i] for i in [0, 1, 3]]  # 0, 3 for eval 0 and 1 for eval 1
-        cls.non_flagged_answers= TextAnswer.objects.exclude(id__in=[ta.id for ta in cls.flagged_answers])
+        cls.non_flagged_answers = TextAnswer.objects.exclude(id__in=[ta.id for ta in cls.flagged_answers])
         for answer in cls.flagged_answers:
             answer.is_flagged = True
             answer.save()
@@ -3294,7 +3293,6 @@ class TestSemesterFlaggedTextAnswersView(WebTestStaffMode):
         TextAnswer.objects.update(is_flagged=False)
         response = self.app.get(self.url, user=self.manager)
         self.assertContains(response, "There are no flagged textanswers")
-        
 
     def test_answer_grouping_and_question_order(self):
         response = self.app.get(self.url, user=self.manager).body.decode()

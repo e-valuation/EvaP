@@ -35,7 +35,8 @@
                     {% regroup evaluation_flagged_textanswers.list by assignment.question.text as flagged_textanswers_by_question %}
                     <ul>
                         {% for question_flagged_textanswers in flagged_textanswers_by_question %}
-                            <li class="{% if not forloop.first %}mt-3{% endif %} mb-2">{{ question_flagged_textanswers.grouper }}
+                            <li class="{% if not forloop.first %}mt-3{% endif %} mb-2">
+                                {{ question_flagged_textanswers.grouper }}
                                 <ul>
                                     {% for textanswer in question_flagged_textanswers.list %}
                                         <li>{{ textanswer.answer }}</li>
