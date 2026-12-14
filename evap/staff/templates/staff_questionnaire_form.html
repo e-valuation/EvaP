@@ -225,6 +225,15 @@
                 row.querySelector("input[id$=-question]").value = question.id;
                 row.querySelector("textarea[id$=-text_de]").value = question.text_de;
                 row.querySelector("textarea[id$=-text_en]").value = question.text_en;
+                if (question.is_in_use) {
+                    row.querySelectorAll("textarea[id$=-text_de], textarea[id$=-text_en]").forEach(textarea => {
+                        textarea.disabled = true;
+                    });
+                    const hint = document.createElement("small");
+                    hint.className = "text-muted";
+                    hint.textContent = "Diese Frage wird in weiteren Fragebögen verwendet.";
+                    row.querySelector(".question-content").append(hint);
+                }
 
                 row.querySelector("select[id$=-type]").tomselect.setValue(String(question.type));
                 const textanswersCheckbox = row.querySelector(".allow-textanswer-checkbox");

@@ -2762,6 +2762,7 @@ def question_options(request: HttpRequest) -> JsonResponse:
             "text_en": question.text_en,
             "type": question.type,
             "allows_additional_textanswers": question.allows_additional_textanswers,
+            "is_in_use": question.is_in_use,
         }
         for question in questions[:QUESTION_OPTIONS_LIMIT]
     ]
