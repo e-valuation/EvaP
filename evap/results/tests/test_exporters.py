@@ -672,56 +672,51 @@ class TestExporters(TestCase):
 
             return evaluation
 
+        # evaluation_default
         make_evaluation(answer_counts=[2, 0, 0, 0, 0])
-        # test that only evaluation results from specified program get included
-        program2 = baker.make(Program)
 
+        # evaluation_program2
         make_evaluation(
             answer_counts=[2, 0, 0, 0, 0],
-            course__name_en="evaluation program2",
-            course__programs=[program2],
+            course__name_en="evaluation program 2",
+            course__programs=[baker.make(Program)],
         )
 
-        # test that the average comes from all semesters
-        semester2 = baker.make(Semester, name_de="WS 2027", name_en="WS 2027")
-
+        # evaluation_semester2
         make_evaluation(
             answer_counts=[0, 1, 0, 1, 0],
             course__name_en="evaluation semester 2",
-            course__semester=semester2,
+            course__semester=baker.make(Semester, name_de="WS 2027", name_en="WS 2027"),
         )
 
-        # test that not only evaluations with the given course type are included
-        course_type2 = baker.make(CourseType)
-
+        # evaluation_course_type2
         make_evaluation(
             answer_counts=[2, 0, 0, 0, 0],
-            course__name_en="evaluation other course type",
-            course__type=course_type2,
+            course__name_en="evaluation course type 2",
+            course__type=baker.make(CourseType),
         )
 
-        # test that for a given question, the average is calculated per questionnaire each
+        # evaluation_other_questionnaire
         questionnaire_other = baker.make(Questionnaire, order=1)
         question_assignment_other_questionnaire = baker.make(
             QuestionAssignment,
             question=default_question,
             questionnaire=questionnaire_other,
         )
-
         make_evaluation(
             answer_counts=[0, 0, 0, 0, 2],
             question_assignment=question_assignment_other_questionnaire,
             course__name_en="evaluation other questionnaire",
         )
 
-        # test that unpublished evaluations don't get counted
+        # evaluation_unpublished
         make_evaluation(
             answer_counts=[0, 0, 0, 0, 2],
             course__name_en="evaluation unpublished",
             state=Evaluation.State.EVALUATED,
         )
 
-        # test that evaluations with to few voters don't get counted
+        # evaluation_not_enough_voters
         make_evaluation(
             answer_counts=[0, 0, 0, 0, 1],
             course__name_en="evaluation not enough voters",
@@ -729,10 +724,11 @@ class TestExporters(TestCase):
             _voter_count=1,
         )
 
-        # test that archived evaluations don't get counted
-        semester_archived = baker.make(Semester, results_are_archived=True)
+        # evaluation_archived
         make_evaluation(
-            answer_counts=[0, 0, 0, 0, 2], course__name_en="evaluation archived", course__semester=semester_archived
+            answer_counts=[0, 0, 0, 0, 2],
+            course__name_en="evaluation archived",
+            course__semester=baker.make(Semester, results_are_archived=True)
         )
 
         binary_content = BytesIO()
@@ -746,7 +742,7 @@ class TestExporters(TestCase):
         workbook = xlrd.open_workbook(file_contents=binary_content.getvalue())
 
         # evaluation included in the average:
-        # - evaluation (1.0)
+        # - evaluation_default (1.0)
         # - evaluation_program2 (1.0)
         # - evaluation_semester2 (3.0)
         # - evaluation_course_type2 (1.0)
@@ -754,5 +750,5 @@ class TestExporters(TestCase):
         # - evaluation_other_questionnaire (5.0)
         # - evaluation_unpublished (5.0)
         # - evaluation_not_enough_voters (5.0)
-        # - evaluation_is_archived
+        # - evaluation_archived (5.0)
         self.assertEqual(workbook.sheets()[0].row_values(5)[1], 1.5)
