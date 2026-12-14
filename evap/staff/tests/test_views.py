@@ -4455,7 +4455,7 @@ class TestQuestionOptionsView(WebTestStaffMode):
         self.assertEqual(self.get_option_ids("lehrperson"), {self.question1.pk, self.question2.pk})
         self.assertEqual(self.get_option_ids("cafeteria"), set())
 
-    def test_option_contents(self):
+    def assert_option_contents(self, *, is_in_use: bool):
         response = self.app.get(self.url, params={"query": "stoff"}, user=self.manager, status=200)
         self.assertEqual(
             response.json["options"],
@@ -4467,9 +4467,25 @@ class TestQuestionOptionsView(WebTestStaffMode):
                     "text_en": "How clearly did the lecturer explain the content?",
                     "type": self.question1.type,
                     "allows_additional_textanswers": self.question1.allows_additional_textanswers,
+                    "is_in_use": is_in_use,
                 }
             ],
         )
+
+    def test_option_contents(self):
+        self.assert_option_contents(is_in_use=False)
+
+    def test_option_contents_is_in_use(self):
+        questionnaire = baker.make(Questionnaire, type=Questionnaire.Type.TOP)
+        baker.make(QuestionAssignment, question=self.question1, questionnaire=questionnaire, counts_for_grade=False)
+        evaluation = baker.make(Evaluation, state=Evaluation.State.NEW)
+        baker.make(Contribution, evaluation=evaluation, contributor=None, questionnaires=[questionnaire])
+
+        # only used by a new evaluation, so it can still be edited
+        self.assert_option_contents(is_in_use=False)
+
+        Evaluation.objects.filter(pk=evaluation.pk).update(state=Evaluation.State.IN_EVALUATION)
+        self.assert_option_contents(is_in_use=True)
 
     def test_result_count_is_limited(self):
         baker.make(Question, text_de="Viele", text_en="Many", _quantity=25)
