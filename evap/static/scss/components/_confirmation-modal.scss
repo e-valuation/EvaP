@@ -7,7 +7,9 @@ confirmation-modal:not(:defined) > :not([slot="show-button"]) {
 
 dialog.evap-modal-dialog {
   z-index: $zindex-modal;
-  // The dialog consists of the transparent backdrop and the actual content.
+  // The dialog consists of the transparent backdrop and the actual modal content and takes the entire screen.
+  // It needs to take the entire screen to allow certain elements like a tomselect to overflow the modal, while still
+  // allowing to scroll when the screen size becomes too small.
   width: 100%;
   height: 100vh;
   overflow-y: auto;
