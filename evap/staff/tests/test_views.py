@@ -3258,7 +3258,7 @@ class TestSemesterFlaggedTextAnswersView(WebTestStaffMode):
 
         cls.textanswers = baker.make(
             TextAnswer,
-            answer="Answer", # baker.seq("Answer"),
+            answer=baker.seq("Answer"),
             contribution__evaluation=itertools.cycle(cls.evaluations),
             assignment__counts_for_grade=False,
             _quantity=9,
@@ -3298,10 +3298,8 @@ class TestSemesterFlaggedTextAnswersView(WebTestStaffMode):
 
     def test_answer_grouping_and_question_order(self):
         response = self.app.get(self.url, user=self.manager).body.decode()
-        for row in self.textanswers:
-            for textanswer in row:
-                if textanswer.is_flagged:
-                    self.assertLess(response.index(textanswer.question.text), response.index(textanswer.answer))
+        for fa in self.flagged_answers:
+            self.assertLess(response.index(fa.question.text), response.index(fa.answer))
 
 
 class TestQuestionnaireNewVersionView(WebTestStaffMode):
