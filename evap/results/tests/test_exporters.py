@@ -728,7 +728,7 @@ class TestExporters(TestCase):
         make_evaluation(
             answer_counts=[0, 0, 0, 0, 2],
             course__name_en="evaluation archived",
-            course__semester=baker.make(Semester, results_are_archived=True)
+            course__semester=baker.make(Semester, results_are_archived=True),
         )
 
         binary_content = BytesIO()
