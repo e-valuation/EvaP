@@ -28,20 +28,6 @@ body, .fixed-top, .fixed-bottom, .is-fixed, .sticky-top {
     background-color: transparent;
 }
 
-// change btn text colors for better contrast
-.btn-secondary {
-    @include button-variant($secondary, $secondary, $color: $white, $hover-color: $white, $disabled-color: $white);
-}
-.btn-outline-secondary {
-    @include button-outline-variant($secondary, $color-hover: $white);
-}
-.btn-danger {
-    @include button-variant($danger, $danger, $color: $white, $hover-color: $white, $disabled-color: $white);
-}
-.btn-outline-danger {
-    @include button-outline-variant($danger, $color-hover: $white);
-}
-
 // accordion adjustments
 .accordion-flush .accordion-item {
     border: 1px solid $dark-gray;
@@ -54,7 +40,6 @@ body, .fixed-top, .fixed-bottom, .is-fixed, .sticky-top {
     margin-bottom: 0;
 }
 
-// move accordion icon to the left
 .accordion-button {
     &:not(.collapsed) {
         &::before {
@@ -74,6 +59,23 @@ body, .fixed-top, .fixed-bottom, .is-fixed, .sticky-top {
         background-repeat: no-repeat;
         background-size: $accordion-icon-width;
         @include transition($accordion-icon-transition);
+    }
+}
+
+@include color-mode(dark) {
+    .accordion-button {
+        &:not(.collapsed) {
+            color: $evap-light-blue;
+            background-color: shade-color($primary, 40%);
+            &::before {
+                background-image: escape-svg($accordion-button-active-icon-dark);
+                transform: $accordion-icon-transform;
+            }
+        }
+
+        &::before {
+            background-image: escape-svg($accordion-button-icon-dark);
+        }
     }
 }
 
@@ -125,6 +127,11 @@ $alert-colors-dark: (
     background-color: tint-color($primary, 50%);
     border-color: $primary;
     color: shade-color($primary, 50%);
+}
+
+// make text-danger usable for alternative color mode
+.text-danger {
+    color: shade-color($danger, 20%) !important;
 }
 
 // fix checkbox positions
@@ -180,7 +187,7 @@ $alert-colors-dark: (
         background-color: $background-dark;
         color: $light-gray;
         border-color: $darker-gray;
-        
+
         .option:hover, .option.active {
             background-color: $medium-gray;
             color: $black;
