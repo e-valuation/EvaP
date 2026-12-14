@@ -1,8 +1,10 @@
 import logging
 from dataclasses import dataclass
+from functools import cache
 
 from django.conf import settings
 from django.contrib import messages
+from django.core.signals import setting_changed
 from django.db import models
 from django.db.models import Sum
 from django.dispatch import receiver
@@ -33,6 +35,16 @@ def reward_points_of_user(user: UserProfile) -> int:
 
 def redeemed_points_of_user(user: UserProfile) -> int:
     return RewardPointRedemption.objects.filter(user_profile=user).aggregate(Sum("value"))["value__sum"] or 0
+
+
+@cache
+def reward_points_progress_bar_steps() -> tuple[tuple[float, int] | tuple[float], ...]:
+    steps: list[tuple[float, int] | tuple[float]] = list(settings.REWARD_POINTS)
+    # always show 0% and 100% on progress bar
+    for value in [0, 1]:
+        if not any(step[0] == value for step in steps):
+            steps.append((value,))
+    return tuple(steps)
 
 
 def is_semester_activated(semester: Semester) -> bool:
@@ -165,6 +177,12 @@ def user_rewards_stats(user: UserProfile) -> dict[Semester, UserSemesterRewardsS
 
 
 # Signal handlers
+
+
+@receiver(setting_changed)
+def clear_reward_points_progress_bar_steps_cache(setting: str, **_kwargs) -> None:
+    if setting == "REWARD_POINTS":
+        reward_points_progress_bar_steps.cache_clear()
 
 
 @receiver(Evaluation.evaluation_evaluated)
