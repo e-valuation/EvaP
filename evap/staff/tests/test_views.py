@@ -2,6 +2,7 @@ import csv
 import datetime
 from abc import ABC, abstractmethod
 from io import BytesIO
+import itertools
 from typing import Literal
 from unittest.mock import MagicMock, Mock, PropertyMock, patch
 
@@ -3254,43 +3255,34 @@ class TestSemesterFlaggedTextAnswersView(WebTestStaffMode):
         cls.evaluations = baker.make(
             Evaluation, course__semester=cls.semester, participants=[cls.student], _quantity=3, _bulk_create=True
         )
-        cls.textanswers = [
-            [
-                baker.make(
-                    TextAnswer,
-                    answer=f"Answer {i} {j}",
-                    contribution__evaluation=evaluation,
-                    assignment__counts_for_grade=False,
-                )
-                for j in range(3)
-            ]
-            for i, evaluation in enumerate(cls.evaluations)
-        ]
 
-        cls.flagged_ids = [(0, 0), (0, 1), (1, 0)]
+        cls.textanswers = baker.make(
+            TextAnswer,
+            answer="Answer", # baker.seq("Answer"),
+            contribution__evaluation=itertools.cycle(cls.evaluations),
+            assignment__counts_for_grade=False,
+            _quantity=9,
+            _bulk_create=True
+        )
+        
+
+        cls.flagged_answers = [cls.textanswers[i] for i in [0, 1, 3]]  # 0, 3 for eval 0 and 1 for eval 1
+        cls.non_flagged_answers= TextAnswer.objects.exclude(id__in=[ta.id for ta in cls.flagged_answers])
+        for answer in cls.flagged_answers:
+            answer.is_flagged = True
+            answer.save()
 
     def test_correct_answers_show_up(self):
         response = self.app.get(self.url, user=self.manager)
-        self.assertContains(response, "There are no flagged textanswers")
 
-        expected_texts = [ 
-            "Answer 0 0",
-            "Answer 0 1",
-            "Answer 1 0",
+        expected_texts = [answer.answer for answer in self.flagged_answers] + [
             self.evaluations[0].full_name,
             self.evaluations[1].full_name,
         ]
-        unexpected_texts = [
+        unexpected_texts = [answer.answer for answer in self.non_flagged_answers] + [
             "There are no flagged textanswers",
-            "Answer 0 2",
-            "Answer 1 1",
-            "Answer 2 0",
             self.evaluations[2].full_name,
         ]
-
-        for i, j in self.flagged_ids:
-            self.textanswers[i][j].is_flagged = True
-            self.textanswers[i][j].save()
 
         response = self.app.get(self.url, user=self.manager)
 
@@ -3299,11 +3291,12 @@ class TestSemesterFlaggedTextAnswersView(WebTestStaffMode):
         for text in unexpected_texts:
             self.assertNotContains(response, text)
 
-    def test_answer_grouping_and_question_order(self):
-        for i, j in self.flagged_ids:
-            self.textanswers[i][j].is_flagged = True
-            self.textanswers[i][j].save()
+        TextAnswer.objects.update(is_flagged=False)
+        response = self.app.get(self.url, user=self.manager)
+        self.assertContains(response, "There are no flagged textanswers")
+        
 
+    def test_answer_grouping_and_question_order(self):
         response = self.app.get(self.url, user=self.manager).body.decode()
         for row in self.textanswers:
             for textanswer in row:
