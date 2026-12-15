@@ -1,11 +1,11 @@
-from django.test import override_settings
+from django.test import SimpleTestCase, override_settings
 from django.urls import reverse
 from model_bakery import baker
 
 from evap.evaluation.models import NO_ANSWER, Course, Evaluation, Question, Questionnaire, QuestionType, UserProfile
 from evap.evaluation.tests.tools import TestCase, WebTest
 from evap.rewards.models import RewardPointGranting, SemesterActivation
-from evap.rewards.tools import StatusPointsProgress, reward_points_of_user
+from evap.rewards.tools import StatusPointsProgress, reward_points_of_user, reward_points_progress_bar_steps
 
 
 @override_settings(
@@ -140,3 +140,20 @@ class TestGrantRewardPointsParticipationChange(TestCase):
     def test_evaluation_deleted(self):
         self.evaluation.delete()
         self.assertEqual(reward_points_of_user(self.student), 3)
+
+
+class TestRewardPointsProgressBarSteps(SimpleTestCase):
+    @override_settings(REWARD_POINTS=[(1 / 2, 1), (1, 2)])
+    def test_adds_missing_lower_bound(self):
+        self.assertEqual(reward_points_progress_bar_steps(), ((1 / 2, 1), (1, 2), (0,)))
+
+    @override_settings(REWARD_POINTS=[(0, 1), (1 / 2, 2)])
+    def test_adds_missing_upper_bound(self):
+        self.assertEqual(reward_points_progress_bar_steps(), ((0, 1), (1 / 2, 2), (1,)))
+
+    def test_cache_follows_override_settings(self):
+        with override_settings(REWARD_POINTS=[(1 / 2, 1)]):
+            self.assertEqual(reward_points_progress_bar_steps(), ((1 / 2, 1), (0,), (1,)))
+            with override_settings(REWARD_POINTS=[(1 / 4, 1)]):
+                self.assertEqual(reward_points_progress_bar_steps(), ((1 / 4, 1), (0,), (1,)))
+            self.assertEqual(reward_points_progress_bar_steps(), ((1 / 2, 1), (0,), (1,)))

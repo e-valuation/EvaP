@@ -38,6 +38,7 @@ from evap.rewards.tools import (
     StatusPointsProgress,
     UserSemesterRewardsStats,
     can_reward_points_be_used_by,
+    reward_points_progress_bar_steps,
 )
 from evap.student.forms import QuestionnaireVotingForm
 from evap.student.models import TextAnswerWarning
@@ -212,12 +213,6 @@ def index(request):  # pylint: disable=too-many-locals
         UserSemesterRewardsStats.make_for(request.user, active_semester) if active_semester else None
     )
 
-    # always show 0% and 100% on progress bar
-    reward_points_steps = list(settings.REWARD_POINTS)
-    for value in [0, 1]:
-        if not any(step[0] == value for step in reward_points_steps):
-            reward_points_steps.append((value,))
-
     template_data = {
         "semester_list": semester_list,
         "can_download_grades": request.user.can_download_grades,
@@ -226,7 +221,7 @@ def index(request):  # pylint: disable=too-many-locals
         "show_reward_card": can_reward_points_be_used_by(request.user),
         "global_evaluation_progress": GlobalEvaluationProgress.from_settings(),
         "semester_rewards_stats": active_semester_rewards_stats,
-        "reward_points_steps": reward_points_steps,
+        "reward_points_steps": reward_points_progress_bar_steps(),
         "status_points_progress": status_points_progress,
     }
 
