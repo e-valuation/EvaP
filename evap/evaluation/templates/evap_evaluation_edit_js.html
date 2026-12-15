@@ -20,6 +20,7 @@
             assignClickHandlers();
             applyTomSelect(row.querySelectorAll("select"));
             activateTooltips('#contribution_table');
+            activateTooltips('#contribution_table', 'questionnaire-tooltip');
         }
         makeFormSortable("contribution_table", "contributions", rowChanged, rowAdded, false, true);
     </script>
