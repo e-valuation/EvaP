@@ -175,7 +175,11 @@
                                             >
                                                 <span class="fas fa-upload"></span>
                                             </button>
-                                            <div class="dropdown-menu" aria-labelledby="btnUpload{{ course.id }}">
+                                            <div
+                                                class="dropdown-menu"
+                                                aria-labelledby="btnUpload{{ course.id }}"
+                                                role="menu"
+                                            >
                                                 <a
                                                     class="dropdown-item"
                                                     href="{% url 'grades:upload_grades' course.id %}"
