@@ -17,7 +17,7 @@ from django.db import DEFAULT_DB_ALIAS, connections
 from django.http.request import HttpRequest, QueryDict
 from django.test import override_settings
 from django.test.runner import DiscoverRunner, ParallelTestSuite
-from django.test.selenium import SeleniumTestCase
+from django.test.selenium import SeleniumTestCase, SeleniumTestCaseBase
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone, translation
@@ -336,6 +336,14 @@ class LiveServerTest(SeedBakerMixin, SeleniumTestCase):
     window_size = (1920, 4096)  # large height to workaround scrolling
     serialized_rollback = True  # SeleniumTestCase is a TransactionTestCase, which drops migration data. This keeps fixture data but may slow down tests, see https://docs.djangoproject.com/en/5.0/topics/testing/overview/#test-case-serialized-rollback
     static_handler = StaticFilesHandler  # see StaticLiveServerTestCase
+
+    @classmethod
+    def create_options(cls):
+        # Django defines create_options on the metaclass, so we cannot use super() here
+        options = SeleniumTestCaseBase.create_options(cls)
+        # Firefox would otherwise use the OS language, which makes tests fail on non-English machines
+        options.set_preference("intl.accept_languages", "en")
+        return options
 
     def setUp(self) -> None:
         super().setUp()
