@@ -1,5 +1,6 @@
 import csv
 import datetime
+import itertools
 from abc import ABC, abstractmethod
 from io import BytesIO
 from typing import Literal
@@ -3243,58 +3244,60 @@ class TestEvaluationTextAnswerEditView(WebTestStaffMode):
 
 
 class TestSemesterFlaggedTextAnswersView(WebTestStaffMode):
-    def test_correct_answers_show_up(self):
-        semester = baker.make(Semester)
+    @classmethod
+    def setUpTestData(cls):
+        cls.semester = baker.make(Semester)
 
-        url = reverse("staff:semester_flagged_textanswers", args=[semester.pk])
+        cls.url = reverse("staff:semester_flagged_textanswers", args=[cls.semester.pk])
 
-        manager = make_manager()
-        student = baker.make(UserProfile)
-        evaluations = baker.make(
-            Evaluation, course__semester=semester, participants=[student], _quantity=3, _bulk_create=True
+        cls.manager = make_manager()
+        cls.student = baker.make(UserProfile)
+        cls.evaluations = baker.make(
+            Evaluation, course__semester=cls.semester, participants=[cls.student], _quantity=3, _bulk_create=True
         )
-        textanswers = [
-            [
-                baker.make(
-                    TextAnswer,
-                    answer=f"Answer {i} {j}",
-                    contribution__evaluation=evaluation,
-                    assignment__counts_for_grade=False,
-                )
-                for j in range(3)
-            ]
-            for i, evaluation in enumerate(evaluations)
-        ]
 
-        response = self.app.get(url, user=manager)
-        self.assertContains(response, "There are no flagged textanswers")
+        cls.textanswers = baker.make(
+            TextAnswer,
+            answer=baker.seq("Answer"),
+            contribution__evaluation=itertools.cycle(cls.evaluations),
+            assignment__counts_for_grade=False,
+            _quantity=9,
+            _bulk_create=True,
+        )
 
-        flagged_ids = [(0, 0), (0, 1), (1, 0)]
-        expected_texts = [
-            "Answer 0 0",
-            "Answer 0 1",
-            "Answer 1 0",
-            evaluations[0].full_name,
-            evaluations[1].full_name,
+        cls.flagged_answers = [cls.textanswers[i] for i in [0, 1, 3]]  # 0, 3 for eval 0 and 1 for eval 1
+        cls.non_flagged_answers = TextAnswer.objects.exclude(id__in=[ta.id for ta in cls.flagged_answers])
+        for answer in cls.flagged_answers:
+            answer.is_flagged = True
+            answer.save()
+
+    def test_correct_answers_show_up(self):
+        response = self.app.get(self.url, user=self.manager)
+
+        expected_texts = [answer.answer for answer in self.flagged_answers] + [
+            self.evaluations[0].full_name,
+            self.evaluations[1].full_name,
         ]
-        unexpected_texts = [
+        unexpected_texts = [answer.answer for answer in self.non_flagged_answers] + [
             "There are no flagged textanswers",
-            "Answer 0 2",
-            "Answer 1 1",
-            "Answer 2 0",
-            evaluations[2].full_name,
+            self.evaluations[2].full_name,
         ]
 
-        for i, j in flagged_ids:
-            textanswers[i][j].is_flagged = True
-            textanswers[i][j].save()
-
-        response = self.app.get(url, user=manager)
+        response = self.app.get(self.url, user=self.manager)
 
         for text in expected_texts:
             self.assertContains(response, text)
         for text in unexpected_texts:
             self.assertNotContains(response, text)
+
+        TextAnswer.objects.update(is_flagged=False)
+        response = self.app.get(self.url, user=self.manager)
+        self.assertContains(response, "There are no flagged textanswers")
+
+    def test_answer_grouping_and_question_order(self):
+        response = self.app.get(self.url, user=self.manager).body.decode()
+        for fa in self.flagged_answers:
+            self.assertLess(response.index(fa.question.text), response.index(fa.answer))
 
 
 class TestQuestionnaireNewVersionView(WebTestStaffMode):
