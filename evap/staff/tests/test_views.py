@@ -2724,6 +2724,11 @@ class TestEvaluationImportPersonsView(WebTestStaffMode):
             msg_prefix="Importer log message should appear",
         )
 
+    def test_clear_participants(self):
+        evaluation = baker.make(Evaluation, participants=[baker.make(UserProfile)])
+        evaluation.course.semester.archive()
+        self.assertEqual(evaluation.participants.count(), 0)
+
     def test_import_valid_contributors_file(self):
         page = self.app.get(self.url, user=self.manager)
 
