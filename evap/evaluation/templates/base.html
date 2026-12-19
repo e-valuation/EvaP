@@ -13,15 +13,24 @@
 
             <link rel="stylesheet" href="{% static 'css/tom-select.bootstrap5.min.css' %}" />
             <link rel="stylesheet" href="{% static 'css/bootstrap-datetimepicker.min.css' %}" />
-            <link rel="stylesheet" href="{% static 'css/evap.css' %}" />
+            <link id="evap-default-colors" rel="stylesheet" href="{% static 'css/evap.css' %}" />
+            <link
+                id="evap-alternative-colors"
+                rel="stylesheet"
+                href="{% static 'css/evap-alternative.css' %}"
+                media="not all"
+            />
             {% if debug %}
-                <link rel="icon" type="image/png" sizes="64x64" href="{% static 'images/favicon_gray.png' %}" />
+                <link rel="icon" type="image/png" sizes="64x64" href="{% static 'images/favicon_black.png' %}" />
             {% else %}
                 <link rel="icon" type="image/png" sizes="64x64" href="{% static 'images/favicon_64.png' %}" />
                 <link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/favicon_32.png' %}" />
                 <link rel="icon" type="image/png" sizes="16x16" href="{% static 'images/favicon_16.png' %}" />
             {% endif %}
         {% endblock %}
+
+        {# intentionally non-module, we need early execution so the page doesn't flicker on load #}
+        <script src="{% static 'js/color-mode-toggler.js' %}"></script>
     </head>
     <body {% if not plain_page %}class="mb-footer"{% endif %}>
         <script type="text/javascript" src="{% static 'bootstrap/dist/js/bootstrap.bundle.min.js' %}"></script>
@@ -44,7 +53,7 @@
         </div>
 
         <img
-            class="print-brand-image d-none d-print-block"
+            class="print-brand-image d-none d-print-block ps-3"
             src="{% static 'images/evap.png' %}"
             alt="{% translate 'Evaluation Platform' %}"
         />

@@ -10,6 +10,7 @@
             {% else %}
             d-lg-none
             {% endif %}
+            p-1
         "
         href="{% url 'evaluation:index' %}"
     >
@@ -33,6 +34,7 @@
                 {% if user.is_participant and user.is_responsible_or_contributor_or_delegate or user.is_reviewer %}d-xl-block{% else %}d-lg-block{% endif %}
                 navbar-nav
                 justify-content-start
+                p-1
             "
         >
             <a href="{% url 'evaluation:index' %}">
@@ -84,6 +86,13 @@
                                     {{ semester.name }}
                                 </a>
                             {% endfor %}
+                            <hr class="dropdown-divider" />
+                            <a
+                                class="dropdown-item"
+                                href="{% url 'staff:semester_create' %}"
+                            >
+                                {% translate 'Create new semester' %}
+                            </a>
                         </div>
                     </li>
                 {% elif user.is_reviewer %}
@@ -199,7 +208,7 @@
                     {% for language_code, language_name in languages %}
                         <form class="d-flex" method="post" action="{% url 'evaluation:set_lang' %}">
                             {% csrf_token %}
-                            <input name="language" type="hidden" value="{{ language_code }}">
+                            <input name="language" type="hidden" value="{{ language_code }}" />
                             <button
                                 data-bs-toggle="tooltip"
                                 data-bs-placement="bottom"
@@ -214,44 +223,87 @@
                     {% endfor %}
                 </div>
             </li>
-            {% if user.is_authenticated %}
-                {% if user.has_staff_permission %}
-                    <li class="nav-item btn-switch-navbar my-auto ps-2">
-                        <div class="btn-group">
-                            <form class="d-flex" method="post" action="{% url 'staff:exit_staff_mode' %}">
-                                {% csrf_token %}
-                                <button
-                                    data-bs-toggle="tooltip"
-                                    data-bs-placement="bottom"
-                                    data-set-spinner-icon="span-exit-staff-mode"
-                                    title="{% translate 'Regular mode' %}"
-                                    type="submit"
-                                    class="btn btn-sm{% if user.is_staff == False %} active{% endif %}"
-                                >
-                                    <span id="span-exit-staff-mode" class="fas fa-user"></span>
-                                </button>
-                            </form>
-                            <form
-                                id="enter-staff-mode-form"
-                                class="d-flex"
-                                method="post"
-                                action="{% url 'staff:enter_staff_mode' %}"
+            {% if user.is_authenticated and user.has_staff_permission %}
+                <li class="nav-item btn-switch-navbar my-auto ps-2">
+                    <div class="btn-group">
+                        <form class="d-flex" method="post" action="{% url 'staff:exit_staff_mode' %}">
+                            {% csrf_token %}
+                            <button
+                                data-bs-toggle="tooltip"
+                                data-bs-placement="bottom"
+                                data-set-spinner-icon="span-exit-staff-mode"
+                                title="{% translate 'Regular mode' %}"
+                                type="submit"
+                                class="btn btn-sm{% if user.is_staff == False %} active{% endif %}"
                             >
-                                {% csrf_token %}
-                                <button
-                                    data-bs-toggle="tooltip"
-                                    data-bs-placement="bottom"
-                                    data-set-spinner-icon="span-enter-staff-mode"
-                                    title="{% translate 'Staff mode' %}"
-                                    type="submit"
-                                    class="btn btn-sm{% if user.is_staff %} active{% endif %}"
-                                >
-                                    <span id="span-enter-staff-mode" class="fas fa-briefcase"></span>
-                                </button>
-                            </form>
-                        </div>
-                    </li>
-                {% endif %}
+                                <span id="span-exit-staff-mode" class="fas fa-user"></span>
+                            </button>
+                        </form>
+                        <form
+                            id="enter-staff-mode-form"
+                            class="d-flex"
+                            method="post"
+                            action="{% url 'staff:enter_staff_mode' %}"
+                        >
+                            {% csrf_token %}
+                            <button
+                                data-bs-toggle="tooltip"
+                                data-bs-placement="bottom"
+                                data-set-spinner-icon="span-enter-staff-mode"
+                                title="{% translate 'Staff mode' %}"
+                                type="submit"
+                                class="btn btn-sm{% if user.is_staff %} active{% endif %}"
+                            >
+                                <span id="span-enter-staff-mode" class="fas fa-briefcase"></span>
+                            </button>
+                        </form>
+                    </div>
+                </li>
+            {% endif %}
+            <li
+                class="nav-item dropdown"
+                data-bs-toggle="tooltip"
+                data-bs-placement="left"
+                title="{% translate 'Color mode' %}"
+            >
+                <button
+                    type="button"
+                    id="navBarColorModeDropdownMenuLink"
+                    class="nav-link dropdown-toggle"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                    aria-label="{% translate 'Color mode' %}"
+                >
+                    <span class="fas fa-circle-half-stroke"></span>
+                </button>
+                <div
+                    class="dropdown-menu dropdown-menu-end dropdown-menu-tight"
+                    aria-labelledby="navBarColorModeDropdownMenuLink"
+                >
+                    <label class="dropdown-item">
+                        <input type="radio" class="form-check-input me-2" name="theme" value="light" />
+                        {% translate 'Light' %}
+                    </label>
+                    <label class="dropdown-item">
+                        <input type="radio" class="form-check-input me-2" name="theme" value="dark" />
+                        {% translate 'Dark' %}
+                    </label>
+                    <label class="dropdown-item">
+                        <input type="radio" class="form-check-input me-2" name="theme" value="auto" />
+                        {% translate 'Auto' %}
+                    </label>
+                    <div class="dropdown-divider"></div>
+                    <label class="dropdown-item">
+                        <input type="radio" class="form-check-input me-2" name="evap-colors" value="default" />
+                        {% translate 'Default colors' %}
+                    </label>
+                    <label class="dropdown-item">
+                        <input type="radio" class="form-check-input me-2" name="evap-colors" value="alternative" />
+                        {% translate 'Alternative colors' %}
+                    </label>
+                </div>
+            </li>
+            {% if user.is_authenticated %}
                 <li class="nav-item dropdown">
                     <a
                         class="nav-link dropdown-toggle"

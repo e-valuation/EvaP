@@ -32,20 +32,6 @@ body,
     background-color: transparent;
 }
 
-// change btn text colors for better contrast
-.btn-secondary {
-    @include button-variant($secondary, $secondary, $color: $white, $hover-color: $white, $disabled-color: $white);
-}
-.btn-outline-secondary {
-    @include button-outline-variant($secondary, $color-hover: $white);
-}
-.btn-danger {
-    @include button-variant($danger, $danger, $color: $white, $hover-color: $white, $disabled-color: $white);
-}
-.btn-outline-danger {
-    @include button-outline-variant($danger, $color-hover: $white);
-}
-
 // accordion adjustments
 .accordion-flush .accordion-item {
     border: 1px solid $dark-gray;
@@ -58,7 +44,6 @@ body,
     margin-bottom: 0;
 }
 
-// move accordion icon to the left
 .accordion-button {
     &:not(.collapsed) {
         &::before {
@@ -83,6 +68,23 @@ body,
     }
 }
 
+@include color-mode(dark) {
+    .accordion-button {
+        &:not(.collapsed) {
+            color: $evap-light-blue;
+            background-color: shade-color($primary, 40%);
+            &::before {
+                background-image: escape-svg($accordion-button-active-icon-dark);
+                transform: $accordion-icon-transform;
+            }
+        }
+
+        &::before {
+            background-image: escape-svg($accordion-button-icon-dark);
+        }
+    }
+}
+
 // remove horizontal line after "add another" in formsets
 .dynamic-form-add td {
     border-bottom: none;
@@ -90,14 +92,24 @@ body,
 
 // explicitely set alert colors
 $alert-colors: (
-    "secondary" $light-gray $medium-gray,
-    "success" $evap-light-green $evap-green,
-    "info" $evap-light-blue $evap-dark-blue,
-    "warning" $evap-light-yellow $evap-yellow,
-    "danger" $evap-light-red $evap-red,
+    "secondary" $secondary-accent $secondary,
+    "success" $success-accent $success,
+    "info" $info $info-accent,
+    "warning" $warning-accent $warning,
+    "danger" $danger-accent $danger,
     "light" $lighter-gray $light-gray,
     "dark" $dark-gray $darker-gray
 );
+$alert-colors-dark: (
+    "primary" shade-color($primary, 40%) shade-color($primary, 40%),
+    "secondary" shade-color($secondary, 50%) shade-color($secondary, 40%),
+    "success" shade-color($success, 50%) shade-color($success, 40%),
+    "info" shade-color($info-accent, 10%) shade-color($info-accent, 10%),
+    "warning" shade-color($warning, 50%) shade-color($warning, 40%),
+    "danger" shade-color($danger, 50%) shade-color($danger, 40%),
+    "light" $dark $dark
+);
+
 @each $name, $bg-color, $border-color in $alert-colors {
     .alert-#{$name} {
         background-color: $bg-color;
@@ -105,10 +117,27 @@ $alert-colors: (
         color: shade-color($border-color, 60%);
     }
 }
+@include color-mode(dark) {
+    @each $name, $bg-color, $border-color in $alert-colors-dark {
+        .alert-#{$name} {
+            background-color: $bg-color;
+            border-color: $border-color;
+            color: $light-gray;
+            @if $name == "dark" {
+                color: $black;
+            }
+        }
+    }
+}
 .alert-primary {
-    background-color: tint-color($evap-dark-blue, 50%);
-    border-color: $evap-dark-blue;
-    color: shade-color($evap-dark-blue, 50%);
+    background-color: tint-color($primary, 50%);
+    border-color: $primary;
+    color: shade-color($primary, 50%);
+}
+
+// make text-danger usable for alternative color mode
+.text-danger {
+    color: shade-color($danger, 20%) !important;
 }
 
 // fix checkbox positions
@@ -130,6 +159,18 @@ $alert-colors: (
     }
 }
 
+@include color-mode(dark) {
+    .bootstrap-datetimepicker-widget {
+        td.day:hover,
+        td.dow:hover,
+        td span:hover,
+        th:hover {
+            color: $black !important;
+            background-color: $light-gray !important;
+        }
+    }
+}
+
 // tomselect adjustments
 .ts-wrapper.multi .ts-control > div.active {
     background-color: $component-active-bg;
@@ -142,6 +183,46 @@ $alert-colors: (
 
 .ts-border-0 .ts-control {
     border: 0;
+}
+
+.disabled .ts-control {
+    background-color: $light-gray !important;
+    border-color: $dark-gray;
+}
+
+@include color-mode(dark) {
+    .ts-control,
+    .ts-dropdown,
+    .ts-wrapper.single.input-active .ts-control {
+        background-color: $background-dark;
+        color: $light-gray;
+        border-color: $darker-gray;
+
+        .option:hover,
+        .option.active {
+            background-color: $medium-gray;
+            color: $black;
+        }
+        input {
+            color: $light-gray;
+        }
+    }
+    .ts-wrapper:not(.form-control):not(.form-select).single .ts-control {
+        background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23dee2e6' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3E%3C/svg%3E") !important;
+    }
+    .ts-wrapper.multi {
+        .item {
+            background-color: $darker-gray !important;
+            color: $light-gray;
+        }
+    }
+    .ts-wrapper.plugin-remove_button .item .remove {
+        border-left: none;
+    }
+    .disabled .ts-control {
+        background-color: tint-color($background-dark, 20%) !important;
+        border-color: $dark-gray;
+    }
 }
 
 // Change .btn-group outlined border style to fix double borders with outlined button style
@@ -178,5 +259,21 @@ input[type="search"]::-webkit-search-cancel-button {
     border: none;
     &:hover:not(.active) {
         background-color: $light-gray;
+    }
+}
+
+.distribution-bar-container {
+    background-color: transparent;
+}
+
+@include color-mode(dark) {
+    .table {
+        border-color: $darker-gray;
+    }
+    .card .card-header .nav-tabs .nav-item .nav-link {
+        border: none;
+        &:hover:not(.active) {
+            background-color: tint-color($background-dark, 10%);
+        }
     }
 }
