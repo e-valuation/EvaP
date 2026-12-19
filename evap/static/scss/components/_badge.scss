@@ -1,4 +1,4 @@
-@use 'sass:math';
+@use "sass:math";
 
 .badge-btn {
     margin-left: 0.3rem;
@@ -15,7 +15,9 @@
     background-color: $light-gray;
     opacity: 0.5;
 }
-.bg-info, .bg-warning, .bg-light {
+.bg-info,
+.bg-warning,
+.bg-light {
     color: $darker-gray;
 }
 .bg-danger {
@@ -124,7 +126,12 @@
         background-color: $background-dark;
         opacity: 0.5;
     }
-    .bg-info, .bg-light, .bg-primary, .bg-success, .bg-warning, .bg-danger {
+    .bg-info,
+    .bg-light,
+    .bg-primary,
+    .bg-success,
+    .bg-warning,
+    .bg-danger {
         color: $light-gray;
     }
 

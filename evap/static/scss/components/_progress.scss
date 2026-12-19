@@ -21,7 +21,16 @@
 }
 
 .background-striped {
-    background-image: linear-gradient(-45deg, rgba(255, 255, 255, 0.75) 25%, rgba(255, 255, 255, 0.45) 25%, rgba(255, 255, 255, 0.45) 50%, rgba(255, 255, 255, 0.75) 50%, rgba(255, 255, 255, 0.75) 75%, rgba(255, 255, 255, 0.45) 75%, rgba(255, 255, 255, 0.45));
+    background-image: linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.75) 25%,
+        rgba(255, 255, 255, 0.45) 25%,
+        rgba(255, 255, 255, 0.45) 50%,
+        rgba(255, 255, 255, 0.75) 50%,
+        rgba(255, 255, 255, 0.75) 75%,
+        rgba(255, 255, 255, 0.45) 75%,
+        rgba(255, 255, 255, 0.45)
+    );
     background-size: 1rem 1rem;
 }
 
@@ -83,7 +92,7 @@
 .rewards-progress-bar {
     position: relative;
     display: grid;
-    padding-top: .5rem;
+    padding-top: 0.5rem;
 
     .progress-container {
         display: flex;
@@ -101,7 +110,8 @@
         .progress-step-number {
             @extend .text-center;
             @extend .small;
-            &::before, &::after {
+            &::before,
+            &::after {
                 @extend .progress-step-dash;
             }
         }
@@ -109,16 +119,19 @@
         .progress-step-label {
             @extend .text-center;
             @extend .fw-semibold;
-            &::before, &::after {
+            &::before,
+            &::after {
                 @extend .progress-step-dash;
             }
         }
 
         &.left-percent-0 {
             transform: translateX(0%);
-            .progress-step-number,.progress-step-label {
+            .progress-step-number,
+            .progress-step-label {
                 text-align: start !important;
-                &::before,&::after {
+                &::before,
+                &::after {
                     position: relative;
                     left: -50%;
                 }
@@ -126,9 +139,11 @@
         }
         &.left-percent-100 {
             transform: translateX(-100%);
-            .progress-step-number,.progress-step-label {
+            .progress-step-number,
+            .progress-step-label {
                 text-align: end !important;
-                &::before,&::after {
+                &::before,
+                &::after {
                     position: relative;
                     left: 50%;
                 }
@@ -139,35 +154,67 @@
     .progress-step-bottom {
         grid-row-start: 3;
         margin-bottom: auto;
-        .progress-step-number {grid-row-start: 1;}
-        .progress-step-label {grid-row-start: 2;}
+        .progress-step-number {
+            grid-row-start: 1;
+        }
+        .progress-step-label {
+            grid-row-start: 2;
+        }
     }
     .progress-step-top {
         grid-row-start: 1;
         margin-top: auto;
-        .progress-step-number {grid-row-start: 2;}
-        .progress-step-label {grid-row-start: 1;}
+        .progress-step-number {
+            grid-row-start: 2;
+        }
+        .progress-step-label {
+            grid-row-start: 1;
+        }
     }
 
-    .progress-step.progress-step-bottom .progress-step-number::after {display: none;}
-    .progress-step.progress-step-bottom .progress-step-label::after {display: none;}
-    .progress-step.progress-step-top .progress-step-number::before {display: none;}
-    .progress-step.progress-step-top .progress-step-label::before {display: none;}
+    .progress-step.progress-step-bottom .progress-step-number::after {
+        display: none;
+    }
+    .progress-step.progress-step-bottom .progress-step-label::after {
+        display: none;
+    }
+    .progress-step.progress-step-top .progress-step-number::before {
+        display: none;
+    }
+    .progress-step.progress-step-top .progress-step-label::before {
+        display: none;
+    }
 
     @include media-breakpoint-up(md) {
-        .progress-step.progress-step-bottom .progress-step-label::before {display: none;}
-        .progress-step.progress-step-top .progress-step-label::after {display: none;}
+        .progress-step.progress-step-bottom .progress-step-label::before {
+            display: none;
+        }
+        .progress-step.progress-step-top .progress-step-label::after {
+            display: none;
+        }
     }
     @include media-breakpoint-down(md) {
         .progress-step.progress-step-bottom {
-            &:nth-of-type(3n + 1) .progress-step-label::before {display: none;}
-            &:nth-of-type(3n + 2) .progress-step-label::before {height: 18px;}
-            &:nth-of-type(3n) .progress-step-label::before {height: 36px;}
+            &:nth-of-type(3n + 1) .progress-step-label::before {
+                display: none;
+            }
+            &:nth-of-type(3n + 2) .progress-step-label::before {
+                height: 18px;
+            }
+            &:nth-of-type(3n) .progress-step-label::before {
+                height: 36px;
+            }
         }
         .progress-step.progress-step-top {
-            &:nth-of-type(3n + 1) .progress-step-label::after {display: none;}
-            &:nth-of-type(3n + 2) .progress-step-label::after {height: 18px;}
-            &:nth-of-type(3n) .progress-step-label::after {height: 36px;}
+            &:nth-of-type(3n + 1) .progress-step-label::after {
+                display: none;
+            }
+            &:nth-of-type(3n + 2) .progress-step-label::after {
+                height: 18px;
+            }
+            &:nth-of-type(3n) .progress-step-label::after {
+                height: 36px;
+            }
         }
     }
 }
@@ -186,7 +233,16 @@
     }
 
     .background-striped {
-        background-image: linear-gradient(-45deg, rgba(0, 0, 0, 0.25) 25%, rgba(0, 0, 0, 0.65) 25%, rgba(0, 0, 0, 0.65) 50%, rgba(0, 0, 0, 0.25) 50%, rgba(0, 0, 0, 0.25) 75%, rgba(0, 0, 0, 0.65) 75%, rgba(0, 0, 0, 0.65));
+        background-image: linear-gradient(
+            -45deg,
+            rgba(0, 0, 0, 0.25) 25%,
+            rgba(0, 0, 0, 0.65) 25%,
+            rgba(0, 0, 0, 0.65) 50%,
+            rgba(0, 0, 0, 0.25) 50%,
+            rgba(0, 0, 0, 0.25) 75%,
+            rgba(0, 0, 0, 0.65) 75%,
+            rgba(0, 0, 0, 0.65)
+        );
         background-size: 1rem 1rem;
     }
 }

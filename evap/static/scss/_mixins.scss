@@ -1,10 +1,23 @@
 @import "../bootstrap/scss/mixins";
 
 @mixin bar-shadow($color) {
-    text-shadow: -2px -2px 1px $color, -1px -2px 1px $color, 0px -2px 1px $color, 1px -2px 1px $color,
-        2px -2px 1px $color, -2px -1px 1px $color, 2px -1px 1px $color, -2px 0px 1px $color, 2px 0px 1px $color,
-        -2px 1px 1px $color, 2px 1px 1px $color, -2px 2px 1px $color, -1px 2px 1px $color, 0px 2px 1px $color,
-        1px 2px 1px $color, 2px 2px 1px $color;
+    text-shadow:
+        -2px -2px 1px $color,
+        -1px -2px 1px $color,
+        0px -2px 1px $color,
+        1px -2px 1px $color,
+        2px -2px 1px $color,
+        -2px -1px 1px $color,
+        2px -1px 1px $color,
+        -2px 0px 1px $color,
+        2px 0px 1px $color,
+        -2px 1px 1px $color,
+        2px 1px 1px $color,
+        -2px 2px 1px $color,
+        -1px 2px 1px $color,
+        0px 2px 1px $color,
+        1px 2px 1px $color,
+        2px 2px 1px $color;
 }
 
 @mixin no-user-select {
@@ -38,7 +51,10 @@
         @content;
     } @else {
         $print-index: index(map-keys($breakpoints), $print-breakpoint);
-        $print: index(map-keys($breakpoints), $lower) <= $print-index and $print-index <= index(map-keys($breakpoints), $upper);
+        $print: index(map-keys($breakpoints), $lower) <=
+            $print-index and
+            $print-index <=
+            index(map-keys($breakpoints), $upper);
         $media-query: "screen and #{$screen}";
         @if $print {
             $media-query: "print, #{$screen}";

@@ -36,18 +36,23 @@ input:checked + label.btn-light.for-above {
     border-color: $dark-gray;
 
     &:focus-visible {
-        box-shadow: inset 0 0 5px $dark-gray, 0 0 0 $btn-focus-width rgba($dark-gray, 0.5);
+        box-shadow:
+            inset 0 0 5px $dark-gray,
+            0 0 0 $btn-focus-width rgba($dark-gray, 0.5);
     }
 }
 
 @include color-mode(dark) {
-    .btn-light, .btn-textanswer {
+    .btn-light,
+    .btn-textanswer {
         color: $light-gray;
-        >.fa-comment {
+        > .fa-comment {
             color: $light-gray;
         }
     }
-    .btn-light:active, .btn-light.active, .btn-light:hover {
+    .btn-light:active,
+    .btn-light.active,
+    .btn-light:hover {
         background-color: tint-color($background-dark, 10%);
     }
 }
@@ -176,7 +181,7 @@ a:not([href]):not(.disabled) {
 .btn-switch-evaluation-language {
     .btn-group {
         .btn {
-                min-width: 38px;
+            min-width: 38px;
         }
     }
 }
@@ -291,7 +296,9 @@ a.collapse-toggle {
 }
 
 @function vote-button-fg-color($color, $background) {
-    @if contrast-ratio($color, $background) >= 4.5 { @return $color; }
+    @if contrast-ratio($color, $background) >= 4.5 {
+        @return $color;
+    }
     @return tint-color($color, 40%);
 }
 
@@ -355,7 +362,9 @@ a.collapse-toggle {
     box-shadow: inset 0 0 10px $dark-gray;
 
     &:focus-visible {
-        box-shadow: $btn-focus-box-shadow, inset 0 0 10px $dark-gray;
+        box-shadow:
+            $btn-focus-box-shadow,
+            inset 0 0 10px $dark-gray;
     }
 
     &.collapsed {

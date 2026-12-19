@@ -1,25 +1,25 @@
-$evap-green:        #88bf4a !default;
-$evap-lime:         #bbd154 !default;
-$evap-yellow:       #efe258 !default;
-$evap-orange:       #f29e58 !default;
-$evap-red:          #eb595a !default;
+$evap-green: #88bf4a !default;
+$evap-lime: #bbd154 !default;
+$evap-yellow: #efe258 !default;
+$evap-orange: #f29e58 !default;
+$evap-red: #eb595a !default;
 
-$evap-light-green:  tint-color($evap-green, 60%);
-$evap-light-lime:   tint-color($evap-lime, 60%);
+$evap-light-green: tint-color($evap-green, 60%);
+$evap-light-lime: tint-color($evap-lime, 60%);
 $evap-light-yellow: tint-color($evap-yellow, 60%);
 $evap-light-orange: tint-color($evap-orange, 60%);
-$evap-light-red:    tint-color($evap-red, 60%);
+$evap-light-red: tint-color($evap-red, 60%);
 
-$evap-dark-blue:    #31708f;
-$evap-light-blue:   #d9edf7;
+$evap-dark-blue: #31708f;
+$evap-light-blue: #d9edf7;
 
-$white:             #ffffff;
-$lighter-gray:      #f8f9fa;
-$light-gray:        #dee2e6;
-$medium-gray:       #adb5bd;
-$dark-gray:         #868e96;
-$darker-gray:       #495057;
-$black:             #000000;
+$white: #ffffff;
+$lighter-gray: #f8f9fa;
+$light-gray: #dee2e6;
+$medium-gray: #adb5bd;
+$dark-gray: #868e96;
+$darker-gray: #495057;
+$black: #000000;
 
 $background-accent-dark: #101113;
 $background-dark: tint-color($background-accent-dark, 5%);
@@ -45,7 +45,7 @@ $vote-colors: (
     "yellow": $evap-yellow,
     "orange": $evap-orange,
     "red": $evap-red,
-    "gray": $medium-gray
+    "gray": $medium-gray,
 );
 
 $code-color: $darker-gray;

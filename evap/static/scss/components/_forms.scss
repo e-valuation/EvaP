@@ -1,11 +1,13 @@
-@use 'sass:math';
+@use "sass:math";
 
 .is-invalid {
-    .form-control, .ts-control {
+    .form-control,
+    .ts-control {
         border-color: shade-color($danger, 20%) !important;
     }
 
-    .form-control:focus, .ts-control:focus {
+    .form-control:focus,
+    .ts-control:focus {
         box-shadow: 0 0 0 0.2rem rgba(shade-color($danger, 20%), 0.25);
     }
 }
@@ -71,13 +73,13 @@
 
 .form-control:disabled {
     background: $light-gray;
-    opacity: .5;
+    opacity: 0.5;
     border-color: $dark-gray;
 }
 
 @include color-mode(dark) {
     .form-control:disabled {
         background-color: tint-color($background-dark, 20%);
-        opacity: .5;
+        opacity: 0.5;
     }
 }
