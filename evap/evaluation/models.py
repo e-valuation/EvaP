@@ -2201,6 +2201,7 @@ class EmailTemplate(models.Model):
     DIRECT_DELEGATION = "Direct Delegation"
     TEXT_ANSWER_REVIEW_REMINDER = "Text Answer Review Reminder"
     GRADE_REMINDER = "Grade Reminder"
+    STATUS_REWARDS = "Status Rewards"
 
     class Recipients(models.TextChoices):
         ALL_PARTICIPANTS = "all_participants", _("all participants")

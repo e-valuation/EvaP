@@ -1,12 +1,16 @@
+from unittest.mock import patch
+
+from django.core import mail
 from django.core.exceptions import ValidationError
 from django.test import override_settings
+from django.urls import reverse
 from model_bakery import baker
 
-from evap.evaluation.models import Semester, UserProfile
+from evap.evaluation.models import EmailTemplate, Semester, UserProfile
 from evap.evaluation.tests.tools import TestCase
-from evap.merchandise.models import Entitlement, Handout, Status, StockAdjustment
+from evap.merchandise.models import Entitlement, Handout, Item, Status, StockAdjustment
 from evap.merchandise.tests.utils import make_statuses
-from evap.merchandise.tools import adjust_stock, entitlements_with_handout, hand_out, inventory
+from evap.merchandise.tools import adjust_stock, entitlements_with_handout, hand_out, handout_code_png, inventory
 from evap.rewards.models import RewardPointGranting
 
 
@@ -46,6 +50,49 @@ class TestEntitlements(TestCase):
         Status.objects.filter(threshold=10).update(threshold=7)
         baker.make(RewardPointGranting, user_profile=user, value=1)
         self.assertFalse(Entitlement.objects.filter(user=user).exists())
+
+    @override_settings(
+        ADMINS=[("Admin", "admin@example.com")],
+        SEND_ALL_EMAILS_TO_ADMINS_IN_BCC=True,
+        PAGE_URL="https://evap.example.com",
+    )
+    def test_notification_after_commit(self):
+        EmailTemplate.objects.filter(name=EmailTemplate.STATUS_REWARDS).update(
+            plain_content=(
+                "{{ user.first_name }}\n"
+                "{% for item in items %}{{ item.name_de }} / {{ item.name_en }}\n{% endfor %}"
+                "{{ rewards_url }}"
+            ),
+            html_content='<img src="{{ qr_src }}">',
+        )
+        Item.objects.filter(sku="STATUS-25").update(name_de="DE item")
+        user = baker.make(
+            UserProfile, first_name_given="Alex", email="recipient@institution.example.com", language="de"
+        )
+        with self.captureOnCommitCallbacks(execute=True):
+            baker.make(RewardPointGranting, user_profile=user, value=25)
+            self.assertFalse(mail.outbox)
+        (message,) = mail.outbox
+        self.assertEqual(message.bcc, ["admin@example.com"])
+        self.assertEqual(
+            message.body,
+            "Alex\nSticker / Sticker\nDE item / Bag\nhttps://evap.example.com" + reverse("rewards:index"),
+        )
+        self.assertEqual(message.to, [user.email])
+        self.assertIn("cid:handout@evap", message.alternatives[0].content)
+        self.assertEqual(message.attachments[0].get_payload(decode=True), handout_code_png(user))
+        with self.captureOnCommitCallbacks(execute=True):
+            baker.make(RewardPointGranting, user_profile=user, value=1)
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_failed_email_does_not_undo_entitlement(self):
+        user = baker.make(UserProfile, email="recipient@institution.example.com")
+        with (
+            patch("django.core.mail.EmailMessage.send", side_effect=OSError),
+            self.captureOnCommitCallbacks(execute=True),
+        ):
+            baker.make(RewardPointGranting, user_profile=user, value=10)
+        self.assertEqual(Entitlement.objects.get(user=user).threshold_at_granting, 10)
 
 
 class TestInventory(TestCase):

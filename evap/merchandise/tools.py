@@ -1,6 +1,8 @@
 from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime
+from email.message import MIMEPart
+from functools import partial
 from io import BytesIO
 from typing import TYPE_CHECKING, TypedDict
 
@@ -12,9 +14,10 @@ from django.db.models import Count, F, OuterRef, Q, QuerySet, Subquery, Sum
 from django.db.models.functions import Coalesce
 from django.db.models.signals import post_save
 from django.dispatch import receiver
+from django.urls import reverse
 from django.utils.translation import gettext as _
 
-from evap.evaluation.models import UserProfile
+from evap.evaluation.models import EmailTemplate, UserProfile
 from evap.merchandise.models import Entitlement, Handout, HandoutCode, Item, Status, StockAdjustment
 from evap.rewards.models import RewardPointGranting
 
@@ -148,8 +151,40 @@ def handout_code_png(user: UserProfile) -> bytes:
     return buffer.getvalue()
 
 
+def send_notification(user_id: int, item_ids: list[int]) -> None:
+    user = UserProfile.objects.filter(pk=user_id, is_active=True).first()
+    if not user or not user.email:
+        return
+    items = Item.objects.in_bulk(item_ids)
+    base = settings.PAGE_URL.rstrip("/")
+    if "://" not in base:
+        base = f"http://{base}"
+    template = EmailTemplate.objects.get(name=EmailTemplate.STATUS_REWARDS)
+    context = {
+        "user": user,
+        "items": [items[item_id] for item_id in item_ids],
+        "rewards_url": base + reverse("rewards:index"),
+        "qr_src": "cid:handout@evap",
+    }
+    mail = template.construct_mail(user.email, [], context, context)
+    image = MIMEPart()
+    image.set_content(
+        handout_code_png(user),
+        maintype="image",
+        subtype="png",
+        cid="<handout@evap>",
+        disposition="inline",
+        filename="collection.png",
+    )
+    mail.attach(image)
+    mail.send()
+
+
 @receiver(post_save, sender=RewardPointGranting)
 def handle_granting(instance: RewardPointGranting, created: bool, raw: bool, **_kwargs) -> None:
     if raw or not created:
         return
-    grant_entitlements(instance)
+    entitlements = grant_entitlements(instance)
+    if entitlements:
+        item_ids = [entitlement.item_id for entitlement in entitlements]
+        transaction.on_commit(partial(send_notification, instance.user_profile_id, item_ids), robust=True)

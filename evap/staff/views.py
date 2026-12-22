@@ -2658,6 +2658,8 @@ class TemplateEditView(SuccessMessageMixin, UpdateView):
             available_variables += ["evaluations", "due_evaluations"]
         elif template.name == EmailTemplate.DIRECT_DELEGATION:
             available_variables += ["evaluation", "delegate_user"]
+        elif template.name == EmailTemplate.STATUS_REWARDS:
+            available_variables = ["user", "items", "rewards_url", "contact_email", "page_url", "qr_src"]
         elif template.name == EmailTemplate.GRADE_REMINDER:
             available_variables += ["semester", "responsibles_and_courses_without_final_grades"]
 
