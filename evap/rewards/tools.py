@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from django.conf import settings
 from django.contrib import messages
-from django.db import models
+from django.db import models, transaction
 from django.db.models import Sum
 from django.dispatch import receiver
 from django.http import HttpRequest
@@ -67,7 +67,9 @@ def grant_reward_points_if_eligible(user: UserProfile, semester: Semester) -> tu
     missing_points = target_points - granted_points
 
     if missing_points > 0:
-        granting = RewardPointGranting.objects.create(user_profile=user, semester=semester, value=missing_points)
+        # Needs to be atomic to roll back if a post_save handler fails
+        with transaction.atomic():
+            granting = RewardPointGranting.objects.create(user_profile=user, semester=semester, value=missing_points)
         return granting, progress >= 1.0
     return None, False
 

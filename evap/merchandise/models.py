@@ -70,3 +70,7 @@ class StockAdjustment(models.Model):
     recorded_at = models.DateTimeField(auto_now_add=True)
     recorded_by = models.ForeignKey(UserProfile, models.SET_NULL, null=True)
     reason = models.CharField(max_length=256)
+
+
+# Register signal handlers after the models they use are defined
+from evap.merchandise import tools  # noqa: E402, F401  # pylint: disable=unused-import
