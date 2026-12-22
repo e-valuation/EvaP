@@ -160,6 +160,9 @@
                         </div>
                     </li>
                 {% endif %}
+                {% if user.is_rewards_manager %}
+                    {% include "merchandise_navbar.html" %}
+                {% endif %}
                 {% if user.is_manager %}
                     <li class="nav-item dropdown">
                         <a

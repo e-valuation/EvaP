@@ -85,6 +85,7 @@ REWARD_POINTS = [
 ]
 MAX_REDEEMED_POINTS_PER_YEAR = 50
 
+MERCHANDISE_PAGE_SIZE = 50
 STATUS_POINTS_EXCLUDED_SEMESTERS: list[int] = []  # ids of semesters to exclude for status progress
 
 # days before end date to send reminder

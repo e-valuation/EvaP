@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{% translate "Merchandise" %} - {{ block.super }}{% endblock %}
+{% block content %}
+    <h3>{% if form.instance.pk %}{% translate "Edit item" %}{% else %}{% translate "Add item" %}{% endif %}</h3>
+    <form id="merchandise-form" method="post" class="form-horizontal">
+        {% csrf_token %}
+        <div class="card mb-3">
+            <div class="card-body">
+                {% include "bootstrap_form.html" %}
+            </div>
+        </div>
+    </form>
+    <div class="card card-submit-area text-center mb-3">
+        <div class="card-body">
+            <button type="submit" form="merchandise-form" class="btn btn-primary">{% translate "Save" %}</button>
+        </div>
+    </div>
+{% endblock %}

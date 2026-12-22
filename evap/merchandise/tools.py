@@ -1,15 +1,19 @@
+from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime
 from typing import TYPE_CHECKING, TypedDict
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import F, QuerySet, Sum
+from django.db.models import Count, F, OuterRef, Q, QuerySet, Subquery, Sum
+from django.db.models.functions import Coalesce
 from django.db.models.signals import post_save
 from django.dispatch import receiver
+from django.utils.translation import gettext as _
 
 from evap.evaluation.models import UserProfile
-from evap.merchandise.models import Entitlement, Status
+from evap.merchandise.models import Entitlement, Handout, Item, Status, StockAdjustment
 from evap.rewards.models import RewardPointGranting
 
 if TYPE_CHECKING:
@@ -89,6 +93,50 @@ def entitlements_with_handout() -> "QuerySet[WithAnnotations[Entitlement, Handou
         .select_related("item")
         .order_by("threshold_at_granting")
     )
+
+
+class StockDetails(TypedDict):
+    stock: int
+    outstanding: int
+
+
+def inventory() -> "QuerySet[WithAnnotations[Item, StockDetails]]":
+    # Sum adjustments separately so joining multiple entitlements cannot multiply the stock
+    adjustments = StockAdjustment.objects.filter(item=OuterRef("pk")).values("item").annotate(total=Sum("delta"))
+    return Item.objects.annotate(
+        stock=Coalesce(Subquery(adjustments.values("total")), 0) - Count("entitlement__handout"),
+        outstanding=Count("entitlement", filter=Q(entitlement__user__isnull=False, entitlement__handout__isnull=True)),
+    ).order_by("sku")
+
+
+def _check_stock(required: dict[int, int]) -> None:
+    # Serialize withdrawals before reading balances. Lock in a consistent order for batches.
+    items = list(Item.objects.select_for_update().filter(pk__in=required).order_by("pk"))
+    balances = dict(inventory().filter(pk__in=required).values_list("pk", "stock"))
+    for item in items:
+        if balances[item.pk] < required[item.pk]:
+            raise ValidationError(_("Insufficient stock for %(item)s.") % {"item": item})
+
+
+@transaction.atomic
+def adjust_stock(item: Item, delta: int, actor: UserProfile, reason: str) -> None:
+    if not delta or not reason.strip():
+        raise ValidationError(_("Enter a nonzero change and a reason."))
+    if delta < 0:
+        _check_stock({item.pk: -delta})
+    StockAdjustment.objects.create(item=item, delta=delta, recorded_by=actor, reason=reason)
+
+
+@transaction.atomic
+def hand_out(recipient: UserProfile, selection: set[int], actor: UserProfile) -> None:
+    entitlements = list(Entitlement.objects.select_for_update().filter(user=recipient, pk__in=selection).order_by("pk"))
+    if not entitlements or len(entitlements) != len(selection):
+        raise ValidationError(_("Select outstanding entitlements for this recipient."))
+    if Handout.objects.filter(entitlement__in=entitlements).exists():
+        raise ValidationError(_("A selected entitlement already has a handout. Please review the list."))
+
+    _check_stock(Counter(entitlement.item_id for entitlement in entitlements))
+    Handout.objects.bulk_create([Handout(entitlement=entitlement, handed_out_by=actor) for entitlement in entitlements])
 
 
 @receiver(post_save, sender=RewardPointGranting)
