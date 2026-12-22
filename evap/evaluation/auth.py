@@ -188,7 +188,7 @@ class OpenIDAuthenticationBackend(OIDCAuthenticationBackend):
             notification = EmailMessage(
                 subject="[EvaP] User email changed automatically",
                 body=f"The email address of the user with id {user.pk} was automatically changed from {user.email} to {new_email}.",
-                to=[settings.CONTACT_EMAIL],
+                to=[a[1] for a in settings.ADMINS],
             )
 
             user.email = new_email
