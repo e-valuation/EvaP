@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{% translate "Merchandise" %} - {{ block.super }}{% endblock %}
+{% block content %}
+    <h3>{% translate "Handout log" %}</h3>
+    <form method="get" class="card card-body mb-3">
+        <div class="row g-2">
+            {% for field in form %}
+                <div class="col-md-3">
+                    {{ field.label_tag }}
+                    {% include "bootstrap_form_field_widget.html" with class="mt-1 position-relative" %}
+                </div>
+            {% endfor %}
+        </div>
+        <div class="mt-3">
+            <button class="btn btn-primary">{% translate "Apply filters" %}</button>
+            <a class="btn btn-light" href="{% url 'merchandise:handout_log' %}">{% translate "Reset filters" %}</a>
+            <button class="btn btn-outline-primary" name="export" value="1">{% translate "Export Excel" %}</button>
+        </div>
+    </form>
+    <div class="card mb-3">
+        <div class="card-header"><span>{% translate "Totals" %}</span></div>
+        <div class="card-body table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>{% translate "Item" %}</th>
+                        <th>{% translate "Quantity" %}</th>
+                        <th>{% translate "Last handout" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for total in totals %}
+                        <tr>
+                            <td>{{ total }}</td>
+                            <td>{{ total.units }}</td>
+                            <td>{{ total.last_handout_at|date:"SHORT_DATETIME_FORMAT" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="3">{% translate "No matching handouts." %}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header"><span>{% translate "Handouts" %}</span></div>
+        <div class="card-body table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>{% translate "Handed out at" %}</th>
+                        <th>{% translate "Earned at" %}</th>
+                        <th>{% translate "Recipient" %}</th>
+                        <th>{% translate "Item" %}</th>
+                        <th>{% translate "Handed out by" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in page %}
+                        <tr>
+                            <td>{{ record.pk }}</td>
+                            <td>{{ record.handed_out_at|date:"SHORT_DATETIME_FORMAT" }}</td>
+                            <td>{{ record.entitlement.earned_at|date:"SHORT_DATETIME_FORMAT" }}</td>
+                            <td>{{ record.entitlement.user.full_name|default:"—" }}</td>
+                            <td>{{ record.entitlement.item }}</td>
+                            <td>{{ record.handed_out_by.full_name|default:"—" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6">{% translate "No matching handouts." %}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% include "merchandise_pagination.html" %}
+{% endblock %}
+
+{% block additional_javascript %}
+    {% include "bootstrap_datetimepicker.html" %}
+{% endblock %}

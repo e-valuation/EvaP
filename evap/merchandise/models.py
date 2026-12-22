@@ -37,6 +37,10 @@ class Status(models.Model):
     def __str__(self):
         return self.name
 
+    @property
+    def can_delete(self) -> bool:
+        return self.threshold != 0 and not self.entitlement_set.exists()
+
 
 class HandoutCode(models.Model):
     user = models.OneToOneField(UserProfile, models.CASCADE)

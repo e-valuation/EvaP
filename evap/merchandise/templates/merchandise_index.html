@@ -47,4 +47,45 @@
             </table>
         </div>
     </div>
+    <div class="card mb-3">
+        <div class="card-header">
+            <span>{% translate "Statuses" %}</span>
+            <a
+                class="btn btn-dark btn-sm"
+                href="{% url 'merchandise:add_status' %}"
+            >{% translate "Add status" %}</a>
+        </div>
+        <div class="card-body table-responsive">
+            <table class="table table-vertically-aligned table-seamless-links">
+                <thead>
+                    <tr>
+                        <th>{% translate "Status" %}</th>
+                        <th>{% translate "Status points" %}</th>
+                        <th>{% translate "Item" %}</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for status in statuses %}
+                        {% url 'merchandise:edit_status' status.pk as edit_url %}
+                        <tr class="hover-row hover-row-info" data-url="{{ edit_url }}">
+                            <td>{{ status.name }}</td>
+                            <td>{{ status.threshold }}</td>
+                            <td>{{ status.item|default_if_none:"—" }}</td>
+                            <td class="text-end text-nowrap">
+                                <a
+                                    class="btn btn-primary btn-sm btn-row-hover"
+                                    href="{{ edit_url }}"
+                                    data-bs-toggle="tooltip"
+                                    title="{% translate 'Edit status' %}"
+                                ><span class="fas fa-pencil-alt"></span></a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4">{% translate "No statuses yet." %}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
 {% endblock %}
