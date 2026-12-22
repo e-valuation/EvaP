@@ -19,6 +19,7 @@ class TestDumpTestDataCommand(TestCase):
             "auth.group",
             "evaluation",
             "rewards",
+            "merchandise",
             "student",
             "grades",
             "cms",
