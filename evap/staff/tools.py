@@ -21,6 +21,8 @@ from evap.evaluation.models import Contribution, Course, Evaluation, Semester, T
 from evap.evaluation.models_logging import LogEntry
 from evap.evaluation.tools import StrOrPromise, clean_email, is_external_email
 from evap.grades.models import GradeDocument
+from evap.merchandise.models import Entitlement, Handout, StockAdjustment
+from evap.merchandise.tools import merchandise_merge_errors
 from evap.results.tools import STATES_WITH_RESULTS_CACHING, cache_results
 
 if TYPE_CHECKING:
@@ -260,7 +262,7 @@ def merge_users(  # noqa: PLR0915  # This is much stuff to do. However, splittin
     merged_user["cc_users"] = UserProfile.objects.filter(ccing_users__in=[main_user, other_user]).distinct()
     merged_user["ccing_users"] = UserProfile.objects.filter(cc_users__in=[main_user, other_user]).distinct()
 
-    errors = []
+    errors = merchandise_merge_errors(main_user, other_user)
     warnings = []
     courses_main_user_is_responsible_for = main_user.get_sorted_courses_responsible_for()
     if any(
@@ -330,6 +332,10 @@ def merge_users(  # noqa: PLR0915  # This is much stuff to do. However, splittin
         else:
             setattr(main_user, key, value)  # use direct assignment for everything else
     main_user.save()
+
+    Entitlement.objects.filter(user=other_user).update(user=main_user)
+    Handout.objects.filter(handed_out_by=other_user).update(handed_out_by=main_user)
+    StockAdjustment.objects.filter(recorded_by=other_user).update(recorded_by=main_user)
 
     # delete rewards
     other_user.reward_point_grantings.all().delete()

@@ -29,13 +29,13 @@ from evap.evaluation.models import (
     TextAnswer,
     VoteTimestamp,
 )
+from evap.merchandise.tools import StatusPointsProgress
 from evap.results.tools import (
     annotate_distributions_and_grades,
     get_evaluations_with_course_result_attributes,
     textanswers_visible_to,
 )
 from evap.rewards.tools import (
-    StatusPointsProgress,
     UserSemesterRewardsStats,
     can_reward_points_be_used_by,
 )

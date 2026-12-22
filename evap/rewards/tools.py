@@ -7,11 +7,12 @@ from django.db import models
 from django.db.models import Sum
 from django.dispatch import receiver
 from django.http import HttpRequest
-from django.utils.translation import get_language, ngettext
 from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 
 from evap.evaluation.models import Evaluation, Semester, UserProfile
 from evap.evaluation.tools import inside_transaction
+from evap.merchandise.tools import StatusPointsProgress
 from evap.rewards.models import RewardPointGranting, RewardPointRedemption, SemesterActivation
 
 logger = logging.getLogger(__name__)
@@ -88,55 +89,6 @@ def grant_eligible_reward_points_for_semester(request: HttpRequest, semester: Se
 
 
 @dataclass
-class StatusPointsProgress:
-    @dataclass
-    class Status:
-        points: int  # points required for this status
-        name: str
-        reward: str
-        color1: str  # first color for the gradient
-        color2: str  # second color for the gradient
-
-    max_status_points: int
-    statuses: list[Status]
-    current_status: Status | None = None
-    earned_points: int = 0
-
-    @staticmethod
-    def make_for(user: UserProfile) -> "StatusPointsProgress | None":
-        if not settings.STATUS_POINTS:
-            return None
-
-        language = get_language()
-
-        statuses = [
-            StatusPointsProgress.Status(
-                points=points, name=name[language], reward=reward[language], color1=color1, color2=color2
-            )
-            for points, name, reward, color1, color2 in settings.STATUS_POINTS
-        ]
-        max_status_points = max(status.points for status in statuses)
-
-        query = (
-            RewardPointGranting.objects.filter(user_profile=user, contributes_to_status=True)
-            .exclude(semester__id__in=settings.STATUS_POINTS_EXCLUDED_SEMESTERS)
-            .aggregate(Sum("value"))
-        )
-        earned_points = query["value__sum"] or 0
-        current_status = max(
-            (status for status in statuses if status.points <= earned_points),
-            key=lambda status: status.points,
-        )
-
-        return StatusPointsProgress(
-            max_status_points=max_status_points,
-            statuses=statuses,
-            current_status=current_status,
-            earned_points=earned_points,
-        )
-
-
-@dataclass
 class UserSemesterRewardsStats:
     number_of_required_evaluations: int
     number_of_required_evaluations_voted_for: int
@@ -196,7 +148,7 @@ def grant_reward_points_after_evaluate(request: HttpRequest, semester: Semester,
         user_status_points_progress = StatusPointsProgress.make_for(request.user)
         new_status = user_status_points_progress.current_status if user_status_points_progress else None
 
-        if old_status and new_status and old_status.name != new_status.name:
+        if new_status and old_status != new_status:
             messages.success(
                 request, _("You reached a new status: {status}. Congratulations!").format(status=new_status.name)
             )

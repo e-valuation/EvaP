@@ -6,6 +6,7 @@ from model_bakery import baker
 
 from evap.evaluation.models import Course, Evaluation, Semester, UserProfile
 from evap.evaluation.tests.tools import WebTest, make_manager
+from evap.merchandise.tests.utils import make_statuses
 from evap.rewards.models import (
     RewardPointGranting,
     RewardPointRedemption,
@@ -46,6 +47,7 @@ class TestIndexView(WebTest):
     def setUpTestData(cls):
         cls.student = baker.make(UserProfile, email="student@institution.example.com")
         baker.make(Evaluation, participants=[cls.student])
+        make_statuses()
         baker.make(RewardPointGranting, user_profile=cls.student, value=10)
         cls.event1 = baker.make(RewardPointRedemptionEvent, redeem_end_date=date.today() + timedelta(days=1))
         cls.event2 = baker.make(RewardPointRedemptionEvent, redeem_end_date=date.today() + timedelta(days=1))
@@ -133,16 +135,12 @@ class TestIndexView(WebTest):
         self.assertContains(response, "You successfully redeemed your points.")
         self.assertEqual(3, reward_points_of_user(self.student))
 
-    @override_settings(
-        STATUS_POINTS=[
-            (0, {"de": "Blau", "en": "Blue"}, {"de": "", "en": ""}, "#000", "#000"),
-            (10, {"de": "Grün", "en": "Green"}, {"de": "", "en": ""}, "#000", "#000"),
-        ]
-    )
     def test_max_status_points(self):
         baker.make(RewardPointGranting, user_profile=self.student, value=99)
         response = self.app.get(self.url, user=self.student)
-        self.assertContains(response, "Your status points: 10")
+        self.assertContains(response, "Your status points: 109")
+        self.assertContains(response, "Your status: Gold")
+        self.assertContains(response, "progress-bar width-percent-100")
 
 
 class TestEventsView(WebTestStaffModeWith200Check):

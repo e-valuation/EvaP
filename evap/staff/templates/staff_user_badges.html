@@ -4,6 +4,9 @@
     {% elif user.is_reviewer %}
         <span class="badge bg-primary">{% translate 'Reviewer' %}</span>
     {% endif %}
+    {% if user.is_rewards_manager %}
+        <span class="badge bg-primary">{% translate 'Rewards manager' %}</span>
+    {% endif %}
     {% if user.is_grade_publisher %}
         <span class="badge bg-primary">{% translate 'Grade publisher' %}</span>
     {% endif %}

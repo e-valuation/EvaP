@@ -78,12 +78,12 @@ from evap.evaluation.tools import (
     temporary_receiver,
 )
 from evap.grades.models import GradeDocument
+from evap.merchandise.tools import earned_status_points, entitlements_with_handout
 from evap.results.exporters import ResultsExporter
 from evap.results.tools import TextResult, calculate_average_distribution, distribution_to_grade
 from evap.results.views import update_template_cache_of_published_evaluations_in_course
 from evap.rewards.models import RewardPointGranting
 from evap.rewards.tools import (
-    StatusPointsProgress,
     UserSemesterRewardsStats,
     can_reward_points_be_used_by,
     deactivate_semester,
@@ -851,8 +851,6 @@ def semester_participation_export(_request: HttpRequest, semester_id: int) -> Ht
     )
     for participant in participants:
         stats = UserSemesterRewardsStats.make_for(participant, semester)
-        user_status_points_progress = StatusPointsProgress.make_for(participant)
-        earned_points = user_status_points_progress.earned_points if user_status_points_progress else 0
         writer.writerow(
             [
                 participant.email,
@@ -862,7 +860,7 @@ def semester_participation_export(_request: HttpRequest, semester_id: int) -> Ht
                 stats.number_of_optional_evaluations_voted_for,
                 stats.number_of_optional_evaluations,
                 stats.earned_reward_points,
-                earned_points,
+                earned_status_points(participant),
             ]
         )
 
@@ -2336,11 +2334,15 @@ def user_list(request: HttpRequest) -> HttpResponse:
 
     users = (
         users  # type: ignore[no-redef,misc]
-        # the following six annotations basically add three bools indicating whether each user is part of a group or not.
+        # the following annotations basically add bools indicating whether each user is part of a group or not.
         .annotate(manager_group_count=Sum(Case(When(groups__name="Manager", then=1), output_field=IntegerField())))
         .annotate(is_manager=ExpressionWrapper(Q(manager_group_count__exact=1), output_field=BooleanField()))
         .annotate(reviewer_group_count=Sum(Case(When(groups__name="Reviewer", then=1), output_field=IntegerField())))
         .annotate(is_reviewer=ExpressionWrapper(Q(reviewer_group_count__exact=1), output_field=BooleanField()))
+        .annotate(
+            rewards_group_count=Sum(Case(When(groups__name="Rewards manager", then=1), output_field=IntegerField()))
+        )
+        .annotate(is_rewards_manager=ExpressionWrapper(Q(rewards_group_count=1), output_field=BooleanField()))
         .annotate(
             grade_publisher_group_count=Sum(
                 Case(When(groups__name="Grade publisher", then=1), output_field=IntegerField())
@@ -2589,8 +2591,9 @@ class UserMergeSelectionView(FormView):
 
 @manager_required
 def user_merge(request: HttpRequest, main_user_id: int, other_user_id: int) -> HttpResponse:
-    main_user = get_object_or_404(UserProfile, id=main_user_id)
-    other_user = get_object_or_404(UserProfile, id=other_user_id)
+    users = UserProfile.objects.annotate(handouts_recorded=Count("handout"))
+    main_user = get_object_or_404(users, id=main_user_id)
+    other_user = get_object_or_404(users, id=other_user_id)
 
     if request.method == "POST":
         merged_user, errors, warnings = merge_users(main_user, other_user)
@@ -2601,6 +2604,7 @@ def user_merge(request: HttpRequest, main_user_id: int, other_user_id: int) -> H
         return redirect("staff:user_index")
 
     merged_user, errors, warnings = merge_users(main_user, other_user, preview=True)
+    entitlements = list(entitlements_with_handout().filter(user__in=[main_user, other_user]).select_related("status"))
     return render(
         request,
         "staff_user_merge.html",
@@ -2608,6 +2612,11 @@ def user_merge(request: HttpRequest, main_user_id: int, other_user_id: int) -> H
             "main_user": main_user,
             "other_user": other_user,
             "merged_user": merged_user,
+            "entitlement_columns": [
+                [entry for entry in entitlements if entry.user_id == main_user.pk],
+                [entry for entry in entitlements if entry.user_id == other_user.pk],
+                entitlements,
+            ],
             "errors": errors,
             "warnings": warnings,
         },

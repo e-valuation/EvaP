@@ -33,16 +33,16 @@
                         </span>
                     </span>
                     {% for status in status_points_progress.statuses %}
-                        <div class="position-relative progress-step progress-step-top left-percent-{% widthratio status.points status_points_progress.max_status_points 100 %}">
+                        <div class="position-relative progress-step progress-step-top left-percent-{% widthratio status.threshold status_points_progress.max_status_points 100 %}">
                             <div class="progress-step-number">
-                                {{ status.points }}
+                                {{ status.threshold }}
                             </div>
                             <div class="progress-step-label">{{ status.name }}</div>
                         </div>
-                        {% if not forloop.first %}
-                            <div class="position-relative progress-step progress-step-bottom left-percent-{% widthratio status.points status_points_progress.max_status_points 100 %}">
+                        {% if status.item %}
+                            <div class="position-relative progress-step progress-step-bottom left-percent-{% widthratio status.threshold status_points_progress.max_status_points 100 %}">
                                 <div class="progress-step-number"></div>
-                                <div class="progress-step-label">{{ status.reward }}</div>
+                                <div class="progress-step-label">{{ status.item.name }}</div>
                             </div>
                         {% endif %}
                     {% endfor %}

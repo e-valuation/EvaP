@@ -85,14 +85,6 @@ REWARD_POINTS = [
 ]
 MAX_REDEEMED_POINTS_PER_YEAR = 50
 
-# number of reward points required per status, status name, status reward, two colors for gradient
-STATUS_POINTS: list[tuple[int, dict[str, str], dict[str, str], str, str]] = [
-    (0, {"de": "Blau", "en": "Blue"}, {"de": "", "en": ""}, "#31708f", "#31708f"),
-    (10, {"de": "Grün", "en": "Green"}, {"de": "Sticker", "en": "Sticker"}, "#88bf4a", "#88bf4a"),
-    (25, {"de": "Bronze", "en": "Bronze"}, {"de": "Beutel", "en": "Bag"}, "#e1c096", "#ad8047"),
-    (35, {"de": "Silber", "en": "Silver"}, {"de": "Tasse", "en": "Mug"}, "#dbe4ee", "#b3c1c9"),
-    (50, {"de": "Gold", "en": "Gold"}, {"de": "T-Shirt", "en": "T-shirt"}, "#fdf68c", "#f4cd2a"),
-]
 STATUS_POINTS_EXCLUDED_SEMESTERS: list[int] = []  # ids of semesters to exclude for status progress
 
 # days before end date to send reminder
@@ -288,6 +280,7 @@ INSTALLED_APPS = [
     "evap.student",
     "evap.contributor",
     "evap.rewards",
+    "evap.merchandise",
     "evap.grades",
     "evap.cms",
     "django.forms",

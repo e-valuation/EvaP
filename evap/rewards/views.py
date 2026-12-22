@@ -16,6 +16,7 @@ from django.views.generic import CreateView, UpdateView
 from evap.evaluation.auth import manager_required, reward_user_required
 from evap.evaluation.models import Semester, UserProfile
 from evap.evaluation.tools import AttachmentResponse, get_object_from_dict_pk_entry_or_logged_40x
+from evap.merchandise.tools import StatusPointsProgress
 from evap.rewards.exporters import RewardsExporter
 from evap.rewards.forms import RewardPointRedemptionEventForm, RewardPointRedemptionFormSet
 from evap.rewards.models import (
@@ -25,7 +26,6 @@ from evap.rewards.models import (
     SemesterActivation,
 )
 from evap.rewards.tools import (
-    StatusPointsProgress,
     grant_eligible_reward_points_for_semester,
     redeemed_points_of_user,
     reward_points_of_user,

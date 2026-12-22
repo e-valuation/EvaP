@@ -289,6 +289,49 @@
                             {% include "staff_user_merge_reward_points_list.html" with user=merged_user %}
                         </td>
                     </tr>
+
+                    <tr>
+                        <td><strong>{% translate 'Entitlements and handouts' %}</strong></td>
+                        {% for entitlements in entitlement_columns %}
+                            <td
+                                {% if entitlements %}
+                                    class="{{ forloop.last|yesno:'table-success,table-info' }}"
+                                {% endif %}
+                            >
+                                {% if entitlements %}
+                                    <ul>
+                                        {% for entitlement in entitlements %}
+                                            <li>
+                                                {{ entitlement.status.name }} – {{ entitlement.item.name }}
+                                                {% if entitlement.handed_out_at %}
+                                                    ({% translate 'Handed out' %})
+                                                {% else %}
+                                                    ({% translate 'Outstanding' %})
+                                                {% endif %}
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                {% endif %}
+                            </td>
+                        {% endfor %}
+                    </tr>
+
+                    <tr>
+                        <td><strong>{% translate 'Handouts recorded' %}</strong></td>
+                        <td {% if main_user.handouts_recorded %}class="table-info"{% endif %}>
+                            {{ main_user.handouts_recorded }}
+                        </td>
+                        <td {% if other_user.handouts_recorded %}class="table-info"{% endif %}>
+                            {{ other_user.handouts_recorded }}
+                        </td>
+                        <td
+                            {% if main_user.handouts_recorded or other_user.handouts_recorded %}
+                                class="table-success"
+                            {% endif %}
+                        >
+                            {{ main_user.handouts_recorded|add:other_user.handouts_recorded }}
+                        </td>
+                    </tr>
                 </tbody>
             </table>
         </div>
@@ -298,7 +341,11 @@
         {% csrf_token %}
         <div class="card card-submit-area text-center mb-3">
             <div class="card-body">
-                {% if errors %}
+                {% if 'rewards_manager' in errors %}
+                    {% translate 'Remove the rewards manager role from the second account before merging.' %}
+                {% elif 'entitlements' in errors %}
+                    {% translate 'Both users have an entitlement for the same status. Resolve the duplicate before merging.' %}
+                {% elif errors %}
                     {% blocktranslate trimmed %}The users can't be merged, because either contributions or
                         participations for the same evaluation exist or the users are responsible for the same
                         courses.{% endblocktranslate %}
