@@ -160,7 +160,7 @@ IGNORE_USERS: set[str] = set()
 
 # People who get emails on errors.
 ADMINS: list[tuple[str, str]] = [
-    # ('Your Name', 'your_email@example.com'),
+    ('Admin Name', 'admin@example.com'),
 ]
 
 # People who get the JSON importer logs via email.
