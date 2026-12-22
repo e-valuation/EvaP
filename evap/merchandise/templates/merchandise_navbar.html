@@ -8,6 +8,7 @@
         aria-expanded="false"
     >{% translate 'Merchandise' %}</a>
     <div class="dropdown-menu" aria-labelledby="navbarMerchandiseDropdownMenuLink">
+        <a class="dropdown-item" href="{% url 'merchandise:scan' %}">{% translate 'Scan' %}</a>
         <a
             class="dropdown-item"
             href="{% url 'merchandise:index' %}"

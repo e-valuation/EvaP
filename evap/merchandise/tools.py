@@ -1,8 +1,10 @@
 from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime
+from io import BytesIO
 from typing import TYPE_CHECKING, TypedDict
 
+import segno
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -13,7 +15,7 @@ from django.dispatch import receiver
 from django.utils.translation import gettext as _
 
 from evap.evaluation.models import UserProfile
-from evap.merchandise.models import Entitlement, Handout, Item, Status, StockAdjustment
+from evap.merchandise.models import Entitlement, Handout, HandoutCode, Item, Status, StockAdjustment
 from evap.rewards.models import RewardPointGranting
 
 if TYPE_CHECKING:
@@ -137,6 +139,13 @@ def hand_out(recipient: UserProfile, selection: set[int], actor: UserProfile) ->
 
     _check_stock(Counter(entitlement.item_id for entitlement in entitlements))
     Handout.objects.bulk_create([Handout(entitlement=entitlement, handed_out_by=actor) for entitlement in entitlements])
+
+
+def handout_code_png(user: UserProfile) -> bytes:
+    code, _ = HandoutCode.objects.get_or_create(user=user)
+    buffer = BytesIO()
+    segno.make_qr(str(code.token)).save(buffer, kind="png", scale=6)
+    return buffer.getvalue()
 
 
 @receiver(post_save, sender=RewardPointGranting)

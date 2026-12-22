@@ -2,10 +2,12 @@ from datetime import date, timedelta
 
 from django.test import override_settings
 from django.urls import reverse
+from django.utils.formats import date_format
 from model_bakery import baker
 
 from evap.evaluation.models import Course, Evaluation, Semester, UserProfile
 from evap.evaluation.tests.tools import WebTest, make_manager
+from evap.merchandise.models import Entitlement, Handout
 from evap.merchandise.tests.utils import make_statuses
 from evap.rewards.models import (
     RewardPointGranting,
@@ -134,6 +136,17 @@ class TestIndexView(WebTest):
         response = form.submit().follow()
         self.assertContains(response, "You successfully redeemed your points.")
         self.assertEqual(3, reward_points_of_user(self.student))
+
+    def test_reward_collection(self):
+        page = self.app.get(self.url, user=self.student)
+        self.assertContains(page, "Show this QR code when collecting your rewards.")
+        self.assertContains(page, "fa-lock-open text-primary", count=1)
+
+        record = Handout.objects.create(entitlement=Entitlement.objects.get(user=self.student))
+        page = self.app.get(self.url, user=self.student)
+        self.assertContains(page, "fa-check text-success")
+        self.assertContains(page, f"Collected on {date_format(record.handed_out_at, 'SHORT_DATE_FORMAT')}")
+        self.assertNotContains(page, "Collect rewards")
 
     def test_max_status_points(self):
         baker.make(RewardPointGranting, user_profile=self.student, value=99)

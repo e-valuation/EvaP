@@ -19,7 +19,13 @@
     <div class="d-flex">
         <h3>{% if form.instance.id %}{% translate 'Edit user' %}{% else %}{% translate 'Create user' %}{% endif %}</h3>
         {% if form.instance.id %}
-            <div class="ms-auto d-print-none">
+            <div class="ms-auto d-flex gap-2 align-items-start d-print-none">
+                {% if user.is_rewards_manager and form.instance.is_active %}
+                    <a
+                        class="btn btn-sm btn-light"
+                        href="{% url 'merchandise:user_handout' form.instance.pk %}"
+                    >{% translate "Handout merchandise" %}</a>
+                {% endif %}
                 {% if has_due_evaluations %}
                     <div>
                         <form reload-on-success method="POST" action="{% url 'staff:user_resend_email' %}">

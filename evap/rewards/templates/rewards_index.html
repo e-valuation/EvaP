@@ -12,13 +12,18 @@
 
     {% if status_points_progress %}
         <div class="card mb-3">
-            <div class="card-header">
+            <div class="card-header align-items-center">
                 <span>
                     {% translate 'Your status' %}: {{ status_points_progress.current_status.name }}
                 </span>
-                <span class="badge bg-light">
-                    {% translate 'Your status points' %}: {{ status_points_progress.earned_points }}
-                </span>
+                <div>
+                    {% if can_collect_rewards %}
+                        {% include "modal_handout_qr_code.html" %}
+                    {% endif %}
+                    <span class="badge bg-light">
+                        {% translate 'Your status points' %}: {{ status_points_progress.earned_points }}
+                    </span>
+                </div>
             </div>
             <div class="card-body">
                 <div class="rewards-progress-bar pt-0 px-4">
@@ -39,12 +44,33 @@
                             </div>
                             <div class="progress-step-label">{{ status.name }}</div>
                         </div>
-                        {% if status.item %}
-                            <div class="position-relative progress-step progress-step-bottom left-percent-{% widthratio status.threshold status_points_progress.max_status_points 100 %}">
-                                <div class="progress-step-number"></div>
-                                <div class="progress-step-label">{{ status.item.name }}</div>
-                            </div>
-                        {% endif %}
+                        {% with entitlement=entitlements|get:status.pk %}
+                            {% if entitlement or status.item %}
+                                <div class="position-relative progress-step progress-step-bottom left-percent-{% widthratio status.threshold status_points_progress.max_status_points 100 %}">
+                                    <div class="progress-step-number"></div>
+                                    <div class="progress-step-label">
+                                        {% if entitlement %}
+                                            {{ entitlement.item.name }}
+                                            {% if entitlement.handed_out_at %}
+                                                {% blocktranslate with date=entitlement.handed_out_at|date:"SHORT_DATE_FORMAT" asvar tooltip %}Collected on {{ date }}{% endblocktranslate %}
+                                            {% else %}
+                                                {% translate "Unlocked" as tooltip %}
+                                            {% endif %}
+                                            <span
+                                                class="fas {% if entitlement.handed_out_at %}fa-check text-success{% else %}fa-lock-open text-primary{% endif %}"
+                                                data-bs-toggle="tooltip"
+                                                title="{{ tooltip }}"
+                                                role="img"
+                                                aria-label="{{ tooltip }}"
+                                                tabindex="0"
+                                            ></span>
+                                        {% else %}
+                                            {{ status.item.name }}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endif %}
+                        {% endwith %}
                     {% endfor %}
                 </div>
             </div>

@@ -286,6 +286,18 @@ class TestUserEditView(WebTestStaffMode):
         form.submit()
         self.assertTrue(UserProfile.objects.filter(email="test@institution.example.com").exists())
 
+    def test_user_handout_link(self):
+        url = reverse("merchandise:user_handout", args=[self.testuser.pk])
+        self.assertNotContains(self.app.get(self.url, user=self.manager), url)
+        self.app.get(url, user=self.manager, status=403)
+        self.manager.groups.add(Group.objects.get(name="Rewards manager"))
+        page = self.app.get(self.url, user=self.manager)
+        self.assertEqual(page.click(href=url).context["recipient"], self.testuser)
+        self.testuser.is_active = False
+        self.testuser.save()
+        self.assertNotContains(self.app.get(self.url, user=self.manager), url)
+        self.app.get(url, user=self.manager, status=404)
+
     def test_assign_rewards_role_to_self(self):
         url = f"/staff/user/{self.manager.pk}/edit"
         for enabled in (True, False):

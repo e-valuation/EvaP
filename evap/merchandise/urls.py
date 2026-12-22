@@ -9,4 +9,8 @@ urlpatterns = [
     path("items/new", views.edit_item, name="add_item"),
     path("items/<int:item_id>/edit", views.edit_item, name="edit_item"),
     path("items/<int:item_id>/stock", views.stock, name="stock"),
+    path("code.png", views.code, name="code"),
+    path("scan/", views.scan, name="scan"),
+    path("handout/<uuid:token>/", views.handout, name="handout"),
+    path("handout/user/<int:user_id>/", views.handout, name="user_handout"),
 ]

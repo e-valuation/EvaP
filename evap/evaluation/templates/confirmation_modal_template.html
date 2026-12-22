@@ -15,7 +15,9 @@
                     <slot name="extra-inputs"></slot>
                 </section>
                 <section class="button-area">
-                    <button class="btn btn-light" autofocus>{% translate 'Cancel' %}</button>
+                    <button class="btn btn-light" autofocus>
+                        <slot name="cancel-text">{% translate 'Cancel' %}</slot>
+                    </button>
                     <slot name="submit-group">
                         <button class="btn ms-2" data-event-type="confirm">
                             <slot name="action-text"></slot>
