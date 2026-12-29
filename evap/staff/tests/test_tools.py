@@ -88,8 +88,8 @@ class MergeUsersTest(TestCase):
             Contribution, contributor=cls.other_user, evaluation=cls.evaluation1
         )  # this should make the merge fail
         cls.contribution3 = baker.make(Contribution, contributor=cls.other_user, evaluation=cls.evaluation2)
-        cls.rewardpointgranting_main = baker.make(RewardPointGranting, user_profile=cls.main_user)
-        cls.rewardpointgranting_other = baker.make(RewardPointGranting, user_profile=cls.other_user)
+        cls.rewardpointgranting_main = baker.make(RewardPointGranting, user_profile=cls.main_user, value=1)
+        cls.rewardpointgranting_other = baker.make(RewardPointGranting, user_profile=cls.other_user, value=1)
         cls.rewardpointredemption_main = baker.make(RewardPointRedemption, user_profile=cls.main_user)
         cls.rewardpointredemption_other = baker.make(RewardPointRedemption, user_profile=cls.other_user)
 
@@ -113,6 +113,7 @@ class MergeUsersTest(TestCase):
             "last_login",  # something to really not care about
             "user_permissions",  # we don't use permissions
             "logentry",  # wtf
+            "handoutcode",  # discard the old QR code
             "login_key",  # we decided to discard other_user's login key
             "login_key_valid_until",  # not worth dealing with
             "language",  # Not worth dealing with
@@ -132,6 +133,9 @@ class MergeUsersTest(TestCase):
         # add attributes here only if you're actually dealing with them in merge_users().
         additional_handled_attrs = {
             "grades_last_modified_user+",
+            "entitlement",
+            "handout",
+            "stockadjustment",
             "Course_responsibles+",
         }
 

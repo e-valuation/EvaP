@@ -12,6 +12,7 @@ urlpatterns = [
     path("student/", include('evap.student.urls')),
     path("contributor/", include('evap.contributor.urls')),
     path("rewards/", include('evap.rewards.urls')),
+    path("merchandise/", include('evap.merchandise.urls')),
     path("grades/", include('evap.grades.urls')),
     path("cms/", include('evap.cms.urls')),
 

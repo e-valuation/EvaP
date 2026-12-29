@@ -2023,9 +2023,13 @@ class UserProfile(AbstractBaseUser, PermissionsMixin):
     def is_grade_publisher(self) -> bool:
         return self.groups.filter(name="Grade publisher").exists()
 
+    @cached_property
+    def is_rewards_manager(self) -> bool:
+        return self.groups.filter(name="Rewards manager").exists()
+
     @property
     def can_be_marked_inactive_by_manager(self) -> bool:
-        if self.is_reviewer or self.is_grade_publisher or self.is_superuser:
+        if self.is_reviewer or self.is_grade_publisher or self.is_rewards_manager or self.is_superuser:
             return False
         if any(not evaluation.participations_are_archived for evaluation in self.evaluations_participating_in.all()):
             return False
@@ -2039,13 +2043,9 @@ class UserProfile(AbstractBaseUser, PermissionsMixin):
     def can_be_deleted_by_manager(self) -> bool:
         if self.logentry_set.exists():
             return False
-        if (
-            self.is_responsible
-            or self.is_contributor
-            or self.is_reviewer
-            or self.is_grade_publisher
-            or self.is_superuser
-        ):
+        if self.is_responsible or self.is_contributor:
+            return False
+        if self.is_reviewer or self.is_grade_publisher or self.is_rewards_manager or self.is_superuser:
             return False
         if any(not evaluation.participations_are_archived for evaluation in self.evaluations_participating_in.all()):
             return False
@@ -2201,6 +2201,7 @@ class EmailTemplate(models.Model):
     DIRECT_DELEGATION = "Direct Delegation"
     TEXT_ANSWER_REVIEW_REMINDER = "Text Answer Review Reminder"
     GRADE_REMINDER = "Grade Reminder"
+    STATUS_REWARDS = "Status Rewards"
 
     class Recipients(models.TextChoices):
         ALL_PARTICIPANTS = "all_participants", _("all participants")

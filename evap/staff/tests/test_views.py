@@ -51,6 +51,8 @@ from evap.evaluation.tests.tools import (
     submit_with_modal,
 )
 from evap.grades.models import GradeDocument
+from evap.merchandise.models import Entitlement, Handout, Status
+from evap.merchandise.tests.utils import make_statuses
 from evap.results.tools import TextResult, cache_results, get_results
 from evap.rewards.models import RewardPointGranting, SemesterActivation
 from evap.rewards.tools import reward_points_of_user
@@ -284,6 +286,28 @@ class TestUserEditView(WebTestStaffMode):
         form.submit()
         self.assertTrue(UserProfile.objects.filter(email="test@institution.example.com").exists())
 
+    def test_user_handout_link(self):
+        url = reverse("merchandise:user_handout", args=[self.testuser.pk])
+        self.assertNotContains(self.app.get(self.url, user=self.manager), url)
+        self.app.get(url, user=self.manager, status=403)
+        self.manager.groups.add(Group.objects.get(name="Rewards manager"))
+        page = self.app.get(self.url, user=self.manager)
+        self.assertEqual(page.click(href=url).context["recipient"], self.testuser)
+        self.testuser.is_active = False
+        self.testuser.save()
+        self.assertNotContains(self.app.get(self.url, user=self.manager), url)
+        self.app.get(url, user=self.manager, status=404)
+
+    def test_assign_rewards_role_to_self(self):
+        url = f"/staff/user/{self.manager.pk}/edit"
+        for enabled in (True, False):
+            form = self.app.get(url, user=self.manager).forms["user-form"]
+            form["is_rewards_manager"] = enabled
+            form.submit()
+            user = UserProfile.objects.get(pk=self.manager.pk)
+            self.assertEqual(user.is_rewards_manager, enabled)
+            self.assertEqual(user.groups.filter(pk=4, name="Rewards manager").exists(), enabled)
+
     def test_user_edit_duplicate_email(self):
         second_user = baker.make(UserProfile, email="test@institution.example.com")
         page = self.app.get(self.url, user=self.manager, status=200)
@@ -418,6 +442,40 @@ class TestUserMergeView(WebTestStaffModeWith200Check):
             msg_prefix="The evaluation name should be displayed twice: "
             "in the column of the voter and in the column of the merged data",
         )
+
+    def test_shows_entitlements_and_handouts(self):
+        make_statuses()
+        for user, threshold in ((self.main_user, 10), (self.other_user, 25)):
+            status = Status.objects.get(threshold=threshold)
+            entitlement = baker.make(
+                Entitlement, user=user, status=status, item=status.item, threshold_at_granting=threshold
+            )
+            if user == self.other_user:
+                baker.make(Handout, entitlement=entitlement)
+
+        page = self.app.get(self.url, user=self.manager)
+        row = page.html.find("strong", string="Entitlements and handouts").find_parent("tr")
+        columns = [
+            [" ".join(item.get_text().split()) for item in cell.select("ul li")] for cell in row.find_all("td")[1:]
+        ]
+        sticker = "Green – Sticker (Outstanding)"
+        bag = "Bronze – Bag (Handed out)"
+        self.assertEqual(columns, [[sticker], [bag], [sticker, bag]])
+
+    def test_shows_handout_counts_without_recipient_details(self):
+        make_statuses()
+        recipient = baker.make(UserProfile, email="recipient@institution.example.com")
+        for actor, threshold in ((self.main_user, 10), (self.other_user, 25), (self.other_user, 35)):
+            status = Status.objects.get(threshold=threshold)
+            entitlement = baker.make(
+                Entitlement, user=recipient, status=status, item=status.item, threshold_at_granting=threshold
+            )
+            baker.make(Handout, entitlement=entitlement, handed_out_by=actor)
+
+        page = self.app.get(self.url, user=self.manager)
+        row = page.html.find("strong", string="Handouts recorded").find_parent("tr")
+        self.assertEqual([cell.get_text(strip=True) for cell in row.find_all("td")[1:]], ["1", "2", "3"])
+        self.assertNotContains(page, recipient.email)
 
     def test_shows_swap_users_option(self):
         page = self.app.get(self.url, user=self.manager)

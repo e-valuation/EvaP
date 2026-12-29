@@ -5,6 +5,7 @@ from datetime import date, timedelta
 from math import floor
 
 from django.conf import settings
+from django.contrib.postgres.functions import RandomUUID
 from django.core.management.base import BaseCommand
 from django.core.serializers.base import ProgressBar
 from django.db import transaction
@@ -23,6 +24,7 @@ from evap.evaluation.models import (
     TextAnswer,
     UserProfile,
 )
+from evap.merchandise.models import HandoutCode, StockAdjustment
 from evap.tools import unordered_groupby
 
 
@@ -71,6 +73,7 @@ class Command(BaseCommand):
                 self.anonymize_questionnaires()
                 self.anonymize_answers(lorem_ipsum)
                 self.anonymize_staff_notes(lorem_ipsum)
+                self.anonymize_merchandise(lorem_ipsum)
                 self.stdout.write("")
                 self.stdout.write("Done.")
 
@@ -283,6 +286,14 @@ class Command(BaseCommand):
             if evaluation.staff_notes != "":
                 evaluation.staff_notes = self.lorem(evaluation.staff_notes, lorem_ipsum)
                 evaluation.save()
+
+    def anonymize_merchandise(self, lorem_ipsum):
+        self.stdout.write("Replacing handout codes and stock adjustment reasons...")
+        HandoutCode.objects.update(token=RandomUUID())
+        max_length = StockAdjustment._meta.get_field("reason").max_length
+        for adjustment in StockAdjustment.objects.all():
+            adjustment.reason = self.lorem(adjustment.reason, lorem_ipsum)[:max_length]
+            adjustment.save(update_fields=["reason"])
 
     # Returns a string with the same number of lorem ipsum words as the given text
     @staticmethod

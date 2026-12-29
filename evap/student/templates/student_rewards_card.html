@@ -7,9 +7,11 @@
                 {% translate 'Your reward points progress' %}
             </span>
             <span>
-                <span class="badge bg-light">
-                    {% translate 'Your status' %}: {{ status_points_progress.current_status.name }}
-                </span>
+                {% if status_points_progress %}
+                    <span class="badge bg-light">
+                        {% translate 'Your status' %}: {{ status_points_progress.current_status.name }}
+                    </span>
+                {% endif %}
                 <a href="{% url 'rewards:index' %}" class="btn btn-sm btn-light">
                     {% translate 'Go to rewards page' %}
                 </a>

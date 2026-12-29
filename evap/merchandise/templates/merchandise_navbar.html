@@ -1,0 +1,21 @@
+<li class="nav-item dropdown">
+    <a
+        class="nav-link dropdown-toggle"
+        href="#"
+        id="navbarMerchandiseDropdownMenuLink"
+        data-bs-toggle="dropdown"
+        aria-haspopup="true"
+        aria-expanded="false"
+    >{% translate 'Merchandise' %}</a>
+    <div class="dropdown-menu" aria-labelledby="navbarMerchandiseDropdownMenuLink">
+        <a class="dropdown-item" href="{% url 'merchandise:scan' %}">{% translate 'Scan' %}</a>
+        <a
+            class="dropdown-item"
+            href="{% url 'merchandise:index' %}"
+        >{% translate 'Inventory and Statuses' %}</a>
+        <a
+            class="dropdown-item"
+            href="{% url 'merchandise:handout_log' %}"
+        >{% translate 'Handout log' %}</a>
+    </div>
+</li>

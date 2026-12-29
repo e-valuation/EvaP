@@ -1,0 +1,49 @@
+{% if page.has_other_pages %}
+    <nav class="mt-3" aria-label="{% translate 'Pagination' %}">
+        <ul class="pagination justify-content-center flex-wrap">
+            {% if page.has_previous %}
+                <li class="page-item">
+                    <a
+                        class="page-link"
+                        href="{% querystring page=page.previous_page_number %}"
+                        aria-label="{% translate 'Previous' %}"
+                    >
+                        <span class="fas fa-chevron-left" aria-hidden="true"></span>
+                    </a>
+                </li>
+            {% else %}
+                <li class="page-item disabled" aria-hidden="true">
+                    <span class="page-link"><span class="fas fa-chevron-left"></span></span>
+                </li>
+            {% endif %}
+            {% for number in page_range %}
+                {% if number == page.number %}
+                    <li class="page-item active" aria-current="page">
+                        <span class="page-link">{{ number }}</span>
+                    </li>
+                {% elif number == page.paginator.ELLIPSIS %}
+                    <li class="page-item disabled"><span class="page-link">{{ number }}</span></li>
+                {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="{% querystring page=number %}">{{ number }}</a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+            {% if page.has_next %}
+                <li class="page-item">
+                    <a
+                        class="page-link"
+                        href="{% querystring page=page.next_page_number %}"
+                        aria-label="{% translate 'Next' %}"
+                    >
+                        <span class="fas fa-chevron-right" aria-hidden="true"></span>
+                    </a>
+                </li>
+            {% else %}
+                <li class="page-item disabled" aria-hidden="true">
+                    <span class="page-link"><span class="fas fa-chevron-right"></span></span>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}

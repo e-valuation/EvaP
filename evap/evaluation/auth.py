@@ -134,6 +134,11 @@ def participant_required(user: UserProfile) -> bool:
 
 
 @class_or_function_check_decorator
+def rewards_manager_required(user: UserProfile) -> bool:
+    return user.is_rewards_manager
+
+
+@class_or_function_check_decorator
 def reward_user_required(user: UserProfile) -> bool:
     return can_reward_points_be_used_by(user)
 

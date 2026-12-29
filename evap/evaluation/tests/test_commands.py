@@ -28,6 +28,7 @@ from evap.evaluation.models import (
     UserProfile,
 )
 from evap.evaluation.tests.tools import TestCase, make_manager, make_rating_answer_counters
+from evap.merchandise.models import HandoutCode, StockAdjustment
 from evap.tools import MonthAndDay
 
 
@@ -180,6 +181,15 @@ class TestAnonymizeCommand(TestCase):
         baker.make(UserProfile, password=make_password("evap"))
         with self.assertRaises(AssertionError):
             management.call_command("anonymize", stdout=StringIO())
+
+    def test_merchandise_is_anonymized(self):
+        codes = [HandoutCode.objects.create(user=user) for user in UserProfile.objects.all()[:2]]
+        adjustment = baker.make(StockAdjustment, reason="Delivery from Alice")
+        management.call_command("anonymize", stdout=StringIO())
+        for code in codes:
+            self.assertNotEqual(HandoutCode.objects.get(user=code.user).token, code.token)
+        adjustment.refresh_from_db()
+        self.assertEqual(adjustment.reason, "Lorem ipsum dolor")
 
     def test_staff_notes_are_anonymized(self):
         management.call_command("anonymize", stdout=StringIO())

@@ -24,6 +24,7 @@ class Command(BaseCommand):
             "auth.group",
             "evaluation",
             "rewards",
+            "merchandise",
             "student",
             "grades",
             "cms",

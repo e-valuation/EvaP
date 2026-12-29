@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{% translate "Merchandise" %} - {{ block.super }}{% endblock %}
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <form method="post" class="card" id="scan-form">
+                {% csrf_token %}
+                <div class="card-header"><span>{% translate "Scan a QR code" %}</span></div>
+                <div class="card-body">
+                    <label class="form-label" for="{{ form.code.id_for_label }}">{{ form.code.label }}</label>
+                    <div class="input-group font-monospace">
+                        {{ form.code }}
+                        <button class="btn btn-primary" type="submit">{% translate "Open details" %}</button>
+                    </div>
+                    {% include "bootstrap_form_errors.html" with errors=form.code.errors %}
+                    <div id="scan-help" class="form-text">
+                        {% translate "Scan with a handheld scanner or enter the 36-character ID, including hyphens." %}
+                        {% translate "On a phone, you can also copy the ID from a QR reader and paste it here." %}
+                    </div>
+                    <button class="btn btn-outline-primary mt-3" id="start-camera" type="button" hidden>
+                        {% translate "Use camera" %}
+                    </button>
+                    <button class="btn btn-outline-secondary mt-3" id="stop-camera" type="button" hidden>
+                        {% translate "Stop camera" %}
+                    </button>
+                    <video id="camera" class="w-100 mt-3" muted playsinline hidden></video>
+                    <p id="camera-error" class="alert alert-warning mt-3" role="alert" hidden>
+                        {% translate "Camera unavailable. Paste the ID from a QR reader or enter it manually." %}
+                    </p>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}
+{% block additional_javascript %}
+    <script type="module">
+        import { setupHandoutScanner } from "{% static 'js/handout-scanner.js' %}";
+        setupHandoutScanner();
+    </script>
+{% endblock %}

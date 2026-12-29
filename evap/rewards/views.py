@@ -16,6 +16,7 @@ from django.views.generic import CreateView, UpdateView
 from evap.evaluation.auth import manager_required, reward_user_required
 from evap.evaluation.models import Semester, UserProfile
 from evap.evaluation.tools import AttachmentResponse, get_object_from_dict_pk_entry_or_logged_40x
+from evap.merchandise.tools import StatusPointsProgress, entitlements_with_handout
 from evap.rewards.exporters import RewardsExporter
 from evap.rewards.forms import RewardPointRedemptionEventForm, RewardPointRedemptionFormSet
 from evap.rewards.models import (
@@ -25,7 +26,6 @@ from evap.rewards.models import (
     SemesterActivation,
 )
 from evap.rewards.tools import (
-    StatusPointsProgress,
     grant_eligible_reward_points_for_semester,
     redeemed_points_of_user,
     reward_points_of_user,
@@ -79,6 +79,8 @@ def index(request: HttpRequest) -> HttpResponse:
 
     user_status_points_progress = StatusPointsProgress.make_for(request.user)
 
+    entitlements = {e.status_id: e for e in entitlements_with_handout().filter(user=request.user)}
+
     template_data = {
         "user_rewards_stats": user_rewards_stats(request.user),
         "redemption_point_actions": redemption_point_actions,
@@ -88,6 +90,8 @@ def index(request: HttpRequest) -> HttpResponse:
         "formset": formset,
         "forms": zip(formset, events, strict=True),
         "status_points_progress": user_status_points_progress,
+        "entitlements": entitlements,
+        "can_collect_rewards": any(not e.handed_out_at for e in entitlements.values()),
     }
     return render(request, "rewards_index.html", template_data, status=status)
 

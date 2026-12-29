@@ -21,6 +21,13 @@
   }
 },
 {
+  "model": "auth.group",
+  "fields": {
+    "name": "Rewards manager",
+    "permissions": []
+  }
+},
+{
   "model": "evaluation.semester",
   "pk": 17,
   "fields": {
@@ -122365,6 +122372,9 @@
       ],
       [
         "Grade publisher"
+      ],
+      [
+        "Rewards manager"
       ]
     ],
     "user_permissions": [],
@@ -135070,6 +135080,16 @@
   }
 },
 {
+  "model": "evaluation.emailtemplate",
+  "pk": 11,
+  "fields": {
+    "name": "Status Rewards",
+    "subject": "[EvaP] Neue Statusbelohnungen / New status rewards",
+    "plain_content": "(English version below)\n\nHallo {{ user.first_name }},\n\ndu hast einen neuen Status erreicht! Dafür erhältst du folgende Belohnungen:\n{% for item in items %}- {{ item.name_de }}\n{% endfor %}\nAuf deiner Belohnungsseite erfährst du, wann und wo du deine Belohnungen abholen kannst.\n{{ rewards_url }}\n\nZeige bei der Abholung den QR-Code aus dieser E-Mail oder von deiner Belohnungsseite.\n\nViele Grüße\ndas Evaluierungsteam\n\n--\n\nHello {{ user.first_name }},\n\nYou reached a new status! You earned the following status rewards:\n{% for item in items %}- {{ item.name_en }}\n{% endfor %}\nYour rewards page shows when and where you can collect your rewards.\n{{ rewards_url }}\n\nAt collection, show the QR code from this email or your rewards page.\n\nKind regards,\nThe Evaluation Team",
+    "html_content": "(English version below)<br><br>Hallo {{ user.first_name }},<br><br>du hast einen neuen Status erreicht! Dafür erhältst du folgende Belohnungen:<br>{% for item in items %}- {{ item.name_de }}<br>{% endfor %}<br>Auf deiner Belohnungsseite erfährst du, wann und wo du deine Belohnungen abholen kannst.<br><a href=\"{{ rewards_url }}\">{{ rewards_url }}</a><br><br>Zeige bei der Abholung den QR-Code aus dieser E-Mail oder von deiner Belohnungsseite.<br><br>Viele Grüße<br>das Evaluierungsteam<br><br>--<br><br>Hello {{ user.first_name }},<br><br>You reached a new status! You earned the following status rewards:<br>{% for item in items %}- {{ item.name_en }}<br>{% endfor %}<br>Your rewards page shows when and where you can collect your rewards.<br><a href=\"{{ rewards_url }}\">{{ rewards_url }}</a><br><br>At collection, show the QR code from this email or your rewards page.<br><br>Kind regards,<br>The Evaluation Team<br><img src=\"{{ qr_src }}\" width=\"240\" alt=\"QR code\">"
+  }
+},
+{
   "model": "evaluation.votetimestamp",
   "pk": 1,
   "fields": {
@@ -137313,6 +137333,138 @@
   }
 },
 {
+  "model": "rewards.rewardpointgranting",
+  "pk": 177,
+  "fields": {
+    "user_profile": 323,
+    "semester": 17,
+    "granting_time": "2023-02-10T10:01:00",
+    "value": 10,
+    "contributes_to_status": true
+  }
+},
+{
+  "model": "rewards.rewardpointgranting",
+  "pk": 178,
+  "fields": {
+    "user_profile": 323,
+    "semester": 18,
+    "granting_time": "2023-07-14T10:01:00",
+    "value": 10,
+    "contributes_to_status": true
+  }
+},
+{
+  "model": "rewards.rewardpointgranting",
+  "pk": 179,
+  "fields": {
+    "user_profile": 323,
+    "semester": 19,
+    "granting_time": "2024-02-09T10:01:00",
+    "value": 10,
+    "contributes_to_status": true
+  }
+},
+{
+  "model": "rewards.rewardpointgranting",
+  "pk": 180,
+  "fields": {
+    "user_profile": 323,
+    "semester": 21,
+    "granting_time": "2024-07-12T10:01:00",
+    "value": 5,
+    "contributes_to_status": true
+  }
+},
+{
+  "model": "rewards.rewardpointgranting",
+  "pk": 181,
+  "fields": {
+    "user_profile": 230,
+    "semester": 17,
+    "granting_time": "2023-02-10T10:02:00",
+    "value": 10,
+    "contributes_to_status": true
+  }
+},
+{
+  "model": "rewards.rewardpointgranting",
+  "pk": 182,
+  "fields": {
+    "user_profile": 230,
+    "semester": 18,
+    "granting_time": "2023-07-14T10:02:00",
+    "value": 9,
+    "contributes_to_status": true
+  }
+},
+{
+  "model": "rewards.rewardpointgranting",
+  "pk": 183,
+  "fields": {
+    "user_profile": 257,
+    "semester": 17,
+    "granting_time": "2023-02-10T10:03:00",
+    "value": 9,
+    "contributes_to_status": true
+  }
+},
+{
+  "model": "rewards.rewardpointgranting",
+  "pk": 184,
+  "fields": {
+    "user_profile": 257,
+    "semester": 18,
+    "granting_time": "2023-07-14T10:03:00",
+    "value": 10,
+    "contributes_to_status": true
+  }
+},
+{
+  "model": "rewards.rewardpointgranting",
+  "pk": 185,
+  "fields": {
+    "user_profile": 270,
+    "semester": 17,
+    "granting_time": "2023-02-10T10:04:00",
+    "value": 10,
+    "contributes_to_status": true
+  }
+},
+{
+  "model": "rewards.rewardpointgranting",
+  "pk": 186,
+  "fields": {
+    "user_profile": 270,
+    "semester": 18,
+    "granting_time": "2023-07-14T10:04:00",
+    "value": 10,
+    "contributes_to_status": true
+  }
+},
+{
+  "model": "rewards.rewardpointgranting",
+  "pk": 187,
+  "fields": {
+    "user_profile": 318,
+    "semester": 17,
+    "granting_time": "2023-02-10T10:05:00",
+    "value": 10,
+    "contributes_to_status": true
+  }
+},
+{
+  "model": "rewards.rewardpointgranting",
+  "pk": 188,
+  "fields": {
+    "user_profile": 318,
+    "semester": 18,
+    "granting_time": "2023-07-14T10:05:00",
+    "value": 10,
+    "contributes_to_status": true
+  }
+},
+{
   "model": "rewards.rewardpointredemption",
   "pk": 1,
   "fields": {
@@ -137396,6 +137548,325 @@
   "fields": {
     "semester": 21,
     "is_active": true
+  }
+},
+{
+  "model": "merchandise.item",
+  "pk": 1,
+  "fields": {
+    "sku": "STATUS-10",
+    "name_de": "Sticker",
+    "name_en": "Sticker"
+  }
+},
+{
+  "model": "merchandise.item",
+  "pk": 2,
+  "fields": {
+    "sku": "STATUS-25",
+    "name_de": "Beutel",
+    "name_en": "Bag"
+  }
+},
+{
+  "model": "merchandise.item",
+  "pk": 3,
+  "fields": {
+    "sku": "STATUS-35",
+    "name_de": "Tasse",
+    "name_en": "Mug"
+  }
+},
+{
+  "model": "merchandise.item",
+  "pk": 4,
+  "fields": {
+    "sku": "STATUS-50",
+    "name_de": "T-Shirt",
+    "name_en": "T-shirt"
+  }
+},
+{
+  "model": "merchandise.status",
+  "pk": 1,
+  "fields": {
+    "threshold": 0,
+    "name_de": "Blau",
+    "name_en": "Blue",
+    "color1": "#31708f",
+    "color2": "#31708f",
+    "item": null
+  }
+},
+{
+  "model": "merchandise.status",
+  "pk": 2,
+  "fields": {
+    "threshold": 10,
+    "name_de": "Grün",
+    "name_en": "Green",
+    "color1": "#88bf4a",
+    "color2": "#88bf4a",
+    "item": 1
+  }
+},
+{
+  "model": "merchandise.status",
+  "pk": 3,
+  "fields": {
+    "threshold": 25,
+    "name_de": "Bronze",
+    "name_en": "Bronze",
+    "color1": "#e1c096",
+    "color2": "#ad8047",
+    "item": 2
+  }
+},
+{
+  "model": "merchandise.status",
+  "pk": 4,
+  "fields": {
+    "threshold": 35,
+    "name_de": "Silber",
+    "name_en": "Silver",
+    "color1": "#dbe4ee",
+    "color2": "#b3c1c9",
+    "item": 3
+  }
+},
+{
+  "model": "merchandise.status",
+  "pk": 5,
+  "fields": {
+    "threshold": 50,
+    "name_de": "Gold",
+    "name_en": "Gold",
+    "color1": "#fdf68c",
+    "color2": "#f4cd2a",
+    "item": 4
+  }
+},
+{
+  "model": "merchandise.handoutcode",
+  "pk": 1,
+  "fields": {
+    "user": 323,
+    "token": "46ef1b9f-da91-41ba-8cd4-f6519a7d88e8"
+  }
+},
+{
+  "model": "merchandise.handoutcode",
+  "pk": 2,
+  "fields": {
+    "user": 230,
+    "token": "410bc278-e939-42ae-8e32-bd0896fa3dec"
+  }
+},
+{
+  "model": "merchandise.handoutcode",
+  "pk": 3,
+  "fields": {
+    "user": 257,
+    "token": "854cb73a-fc1e-4caa-aba7-9deff4dabc36"
+  }
+},
+{
+  "model": "merchandise.handoutcode",
+  "pk": 4,
+  "fields": {
+    "user": 270,
+    "token": "899d4998-20f6-44cf-a2fc-d0f3a567029a"
+  }
+},
+{
+  "model": "merchandise.handoutcode",
+  "pk": 5,
+  "fields": {
+    "user": 318,
+    "token": "af5ccf20-70c4-43cb-84a2-aefd01f7333f"
+  }
+},
+{
+  "model": "merchandise.entitlement",
+  "pk": 1,
+  "fields": {
+    "user": 323,
+    "status": 2,
+    "threshold_at_granting": 10,
+    "item": 1,
+    "earned_at": "2023-02-10T10:01:00"
+  }
+},
+{
+  "model": "merchandise.entitlement",
+  "pk": 2,
+  "fields": {
+    "user": 323,
+    "status": 3,
+    "threshold_at_granting": 25,
+    "item": 2,
+    "earned_at": "2024-02-09T10:01:00"
+  }
+},
+{
+  "model": "merchandise.entitlement",
+  "pk": 3,
+  "fields": {
+    "user": 323,
+    "status": 4,
+    "threshold_at_granting": 35,
+    "item": 3,
+    "earned_at": "2024-07-12T10:01:00"
+  }
+},
+{
+  "model": "merchandise.entitlement",
+  "pk": 4,
+  "fields": {
+    "user": 230,
+    "status": 2,
+    "threshold_at_granting": 10,
+    "item": 1,
+    "earned_at": "2023-02-10T10:02:00"
+  }
+},
+{
+  "model": "merchandise.entitlement",
+  "pk": 5,
+  "fields": {
+    "user": 230,
+    "status": 3,
+    "threshold_at_granting": 25,
+    "item": 2,
+    "earned_at": "2023-07-14T10:02:00"
+  }
+},
+{
+  "model": "merchandise.entitlement",
+  "pk": 6,
+  "fields": {
+    "user": 257,
+    "status": 2,
+    "threshold_at_granting": 10,
+    "item": 1,
+    "earned_at": "2023-02-10T10:03:00"
+  }
+},
+{
+  "model": "merchandise.entitlement",
+  "pk": 7,
+  "fields": {
+    "user": 257,
+    "status": 3,
+    "threshold_at_granting": 25,
+    "item": 2,
+    "earned_at": "2023-07-14T10:03:00"
+  }
+},
+{
+  "model": "merchandise.entitlement",
+  "pk": 8,
+  "fields": {
+    "user": 270,
+    "status": 2,
+    "threshold_at_granting": 10,
+    "item": 1,
+    "earned_at": "2023-02-10T10:04:00"
+  }
+},
+{
+  "model": "merchandise.entitlement",
+  "pk": 9,
+  "fields": {
+    "user": 270,
+    "status": 3,
+    "threshold_at_granting": 25,
+    "item": 2,
+    "earned_at": "2023-07-14T10:04:00"
+  }
+},
+{
+  "model": "merchandise.entitlement",
+  "pk": 10,
+  "fields": {
+    "user": 318,
+    "status": 2,
+    "threshold_at_granting": 10,
+    "item": 1,
+    "earned_at": "2023-02-10T10:05:00"
+  }
+},
+{
+  "model": "merchandise.entitlement",
+  "pk": 11,
+  "fields": {
+    "user": 318,
+    "status": 3,
+    "threshold_at_granting": 25,
+    "item": 2,
+    "earned_at": "2023-07-14T10:05:00"
+  }
+},
+{
+  "model": "merchandise.handout",
+  "pk": 1,
+  "fields": {
+    "entitlement": 1,
+    "handed_out_at": "2024-07-16T12:15:00",
+    "handed_out_by": 452
+  }
+},
+{
+  "model": "merchandise.handout",
+  "pk": 2,
+  "fields": {
+    "entitlement": 5,
+    "handed_out_at": "2024-07-17T12:15:00",
+    "handed_out_by": 452
+  }
+},
+{
+  "model": "merchandise.stockadjustment",
+  "pk": 1,
+  "fields": {
+    "item": 1,
+    "delta": 20,
+    "recorded_at": "2024-07-15T09:01:00",
+    "recorded_by": 452,
+    "reason": "Initial delivery"
+  }
+},
+{
+  "model": "merchandise.stockadjustment",
+  "pk": 2,
+  "fields": {
+    "item": 2,
+    "delta": 15,
+    "recorded_at": "2024-07-15T09:02:00",
+    "recorded_by": 452,
+    "reason": "Initial delivery"
+  }
+},
+{
+  "model": "merchandise.stockadjustment",
+  "pk": 3,
+  "fields": {
+    "item": 3,
+    "delta": 10,
+    "recorded_at": "2024-07-15T09:03:00",
+    "recorded_by": 452,
+    "reason": "Initial delivery"
+  }
+},
+{
+  "model": "merchandise.stockadjustment",
+  "pk": 4,
+  "fields": {
+    "item": 4,
+    "delta": 5,
+    "recorded_at": "2024-07-15T09:04:00",
+    "recorded_by": 452,
+    "reason": "Initial delivery"
   }
 },
 {

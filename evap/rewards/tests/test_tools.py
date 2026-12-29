@@ -4,8 +4,11 @@ from model_bakery import baker
 
 from evap.evaluation.models import NO_ANSWER, Course, Evaluation, Question, Questionnaire, QuestionType, UserProfile
 from evap.evaluation.tests.tools import TestCase, WebTest
+from evap.merchandise.models import Status
+from evap.merchandise.tests.utils import make_statuses
+from evap.merchandise.tools import StatusPointsProgress
 from evap.rewards.models import RewardPointGranting, SemesterActivation
-from evap.rewards.tools import StatusPointsProgress, reward_points_of_user
+from evap.rewards.tools import reward_points_of_user
 
 
 @override_settings(
@@ -76,13 +79,17 @@ class TestGrantRewardPoints(WebTest):
             ).count(),
         )
 
-    @override_settings(
-        STATUS_POINTS=[
-            (0, {"de": "Blau", "en": "Blue"}, {"de": "", "en": ""}, "#000", "#000"),
-            (2, {"de": "Grün", "en": "Green"}, {"de": "", "en": ""}, "#000", "#000"),
-        ]
-    )
+    def test_without_statuses(self):
+        SemesterActivation.objects.create(semester=self.evaluation.course.semester, is_active=True)
+        self.form.submit()
+        self.assertEqual(reward_points_of_user(self.student), 3)
+        self.assertIsNone(StatusPointsProgress.make_for(self.student))
+        for url in ("student:index", "rewards:index"):
+            self.assertNotContains(self.app.get(reverse(url), user=self.student), "Your status:")
+
     def test_status_change(self):
+        make_statuses()
+        Status.objects.filter(threshold=10).update(threshold=2)
         self.assertEqual(0, reward_points_of_user(self.student))
         self.assertEqual("Blue", StatusPointsProgress.make_for(self.student).current_status.name)
         SemesterActivation.objects.create(semester=self.evaluation.course.semester, is_active=True)
@@ -92,13 +99,8 @@ class TestGrantRewardPoints(WebTest):
         page = self.app.get(reverse("student:index"), user=self.student)
         self.assertIn("You reached a new status", page)
 
-    @override_settings(
-        STATUS_POINTS=[
-            (0, {"de": "Blau", "en": "Blue"}, {"de": "", "en": ""}, "#000", "#000"),
-            (5, {"de": "Grün", "en": "Green"}, {"de": "", "en": ""}, "#000", "#000"),
-        ]
-    )
     def test_no_status_change(self):
+        make_statuses()
         self.assertEqual(0, reward_points_of_user(self.student))
         self.assertEqual("Blue", StatusPointsProgress.make_for(self.student).current_status.name)
         SemesterActivation.objects.create(semester=self.evaluation.course.semester, is_active=True)

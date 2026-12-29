@@ -1,0 +1,11 @@
+<confirmation-modal id="collect-rewards" confirm-button-class="d-none">
+    <span slot="title">{% translate "Collect rewards" %}</span>
+    <div slot="question" class="text-center fw-normal">
+        <p>{% translate "Show this QR code when collecting your rewards." %}</p>
+        <img class="img-fluid" src="{% url 'merchandise:code' %}" alt="{% translate 'Collection QR code' %}" />
+    </div>
+    <span slot="cancel-text">{% translate "Close" %}</span>
+    <button slot="show-button" class="btn btn-primary btn-sm" type="button">
+        <span class="fas fa-qrcode"></span> {% translate "Collect rewards" %}
+    </button>
+</confirmation-modal>

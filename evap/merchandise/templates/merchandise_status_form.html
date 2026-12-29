@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{% translate "Merchandise" %} - {{ block.super }}{% endblock %}
+{% block content %}
+    <h3>{% if form.instance.pk %}{% translate "Edit status" %}{% else %}{% translate "Add status" %}{% endif %}</h3>
+    <form id="merchandise-form" method="post" class="form-horizontal">
+        {% csrf_token %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <p>{% translate "Status changes are visible immediately. They only affect future entitlements." %}</p>
+                {% include "bootstrap_form.html" %}
+            </div>
+        </div>
+    </form>
+    <div class="card card-submit-area text-center mb-3">
+        <div class="card-body">
+            <button type="submit" form="merchandise-form" class="btn btn-primary">{% translate "Save" %}</button>
+            {% if form.instance.pk %}
+                {% translate "Delete status" as label %}
+                {% if form.instance.can_delete %}
+                    <form
+                        class="d-inline"
+                        method="post"
+                        action="{% url 'merchandise:delete_status' form.instance.pk %}"
+                    >
+                        {% csrf_token %}
+                        <confirmation-modal type="submit" confirm-button-class="btn-danger">
+                            <span slot="title">{{ label }}</span>
+                            <span slot="action-text">{{ label }}</span>
+                            <span slot="question">
+                                {% blocktranslate with name=form.instance.name %}Do you really want to delete the status <strong>{{ name }}</strong>?{% endblocktranslate %}
+                            </span>
+                            <button slot="show-button" type="button" class="btn btn-danger">{{ label }}</button>
+                        </confirmation-modal>
+                    </form>
+                {% else %}
+                    {% if form.instance.threshold == 0 %}
+                        {% translate "The initial status cannot be deleted." as reason %}
+                    {% else %}
+                        {% translate "This status cannot be deleted because it has existing entitlements." as reason %}
+                    {% endif %}
+                    <span tabindex="0" data-bs-toggle="tooltip" title="{{ reason }}" aria-disabled="true">
+                        <button disabled type="button" class="btn btn-danger">{{ label }}</button>
+                    </span>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{% translate "Merchandise" %} - {{ block.super }}{% endblock %}
+{% block content %}
+    <h3>{{ item }}</h3>
+    <form id="merchandise-form" method="post" class="form-horizontal">
+        {% csrf_token %}
+        <div class="card mb-3">
+            <div class="card-header">
+                <span>{% translate "In stock" %}: {{ item.stock }}</span>
+            </div>
+            <div class="card-body">
+                {% include "bootstrap_form.html" %}
+            </div>
+        </div>
+    </form>
+    <div class="card card-submit-area text-center mb-3">
+        <div class="card-body">
+            <button type="submit" form="merchandise-form" class="btn btn-primary">{% translate "Save" %}</button>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header"><span>{% translate "Stock adjustments" %}</span></div>
+        <div class="card-body table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>{% translate "Time" %}</th>
+                        <th>{% translate "Stock change" %}</th>
+                        <th>{% translate "Recorded by" %}</th>
+                        <th>{% translate "Reason" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for adjustment in page %}
+                        <tr>
+                            <td>{{ adjustment.recorded_at|date:"SHORT_DATETIME_FORMAT" }}</td>
+                            <td>{{ adjustment.delta }}</td>
+                            <td>{{ adjustment.recorded_by.full_name|default:"—" }}</td>
+                            <td>{{ adjustment.reason }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% include "merchandise_pagination.html" %}
+{% endblock %}

@@ -1017,6 +1017,7 @@ class QuestionnairesAssignForm(forms.Form):
 
 class UserForm(forms.ModelForm):
     is_manager = forms.BooleanField(required=False, label=_("Manager"))
+    is_rewards_manager = forms.BooleanField(required=False, label=_("Rewards manager"))
     is_grade_publisher = forms.BooleanField(required=False, label=_("Grade publisher"))
     is_reviewer = forms.BooleanField(required=False, label=_("Reviewer"))
     is_inactive = forms.BooleanField(required=False, label=_("Inactive"))
@@ -1054,6 +1055,7 @@ class UserForm(forms.ModelForm):
                 participants=self.instance
             )
             self.fields["is_manager"].initial = self.instance.is_manager
+            self.fields["is_rewards_manager"].initial = self.instance.is_rewards_manager
             self.fields["is_grade_publisher"].initial = self.instance.is_grade_publisher
             self.fields["is_reviewer"].initial = self.instance.is_reviewer
             self.fields["is_inactive"].initial = not self.instance.is_active
@@ -1100,10 +1102,16 @@ class UserForm(forms.ModelForm):
         manager_group = Group.objects.get(name="Manager")
         grade_publisher_group = Group.objects.get(name="Grade publisher")
         reviewer_group = Group.objects.get(name="Reviewer")
+        rewards_manager_group = Group.objects.get(name="Rewards manager")
         if self.cleaned_data.get("is_manager"):
             self.instance.groups.add(manager_group)
         else:
             self.instance.groups.remove(manager_group)
+
+        if self.cleaned_data.get("is_rewards_manager"):
+            self.instance.groups.add(rewards_manager_group)
+        else:
+            self.instance.groups.remove(rewards_manager_group)
 
         if self.cleaned_data.get("is_grade_publisher"):
             self.instance.groups.add(grade_publisher_group)

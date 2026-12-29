@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{% translate "Handout" %} - {{ block.super }}{% endblock %}
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <h1 class="h3">{{ recipient.full_name }}</h1>
+            <p>{{ recipient.email|default:"" }}</p>
+            <form method="post" class="card mb-3" id="handout-form">
+                {% csrf_token %}
+                <div class="card-header"><span>{% translate "Outstanding entitlements" %}</span></div>
+                {% include "bootstrap_form_errors.html" with errors=form.non_field_errors %}
+                {% include "bootstrap_form_errors.html" with errors=form.entitlement.errors %}
+                {% for entitlement, stock in available %}
+                    <label
+                        class="card-body d-flex align-items-center gap-3{% if not forloop.last %} border-bottom{% endif %}"
+                    >
+                        <input
+                            type="checkbox"
+                            class="form-check-input"
+                            name="{{ form.entitlement.html_name }}"
+                            value="{{ entitlement.pk }}"
+                            {% if stock < 1 %}disabled{% endif %}
+                        />
+                        <span>
+                            <strong>{{ entitlement.item.name }}</strong>
+                            <small class="d-block text-body-secondary">
+                                {% translate "Earned" %} {{ entitlement.earned_at|date:"SHORT_DATETIME_FORMAT" }}
+                            </small>
+                        </span>
+                        <span class="ms-auto {% if stock < 1 %}text-danger{% endif %}">{{ stock }}
+                            {% translate "in stock" %}</span>
+                    </label>
+                {% empty %}
+                    <p class="card-body mb-0">{% translate "No outstanding entitlements." %}</p>
+                {% endfor %}
+                {% if available %}
+                    <div class="card-footer text-center">
+                        <button class="btn btn-primary">
+                            {% translate "Confirm selected handouts" %}
+                        </button>
+                    </div>
+                {% endif %}
+            </form>
+            <div class="card">
+                <div class="card-header"><span>{% translate "Already handed out" %}</span></div>
+                <ul class="list-group list-group-flush">
+                    {% for entitlement in handed_out %}
+                        <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <span>
+                                <strong>{{ entitlement.item.name }}</strong>
+                                <small class="d-block text-body-secondary">
+                                    {% translate "Earned" %} {{ entitlement.earned_at|date:"SHORT_DATETIME_FORMAT" }}
+                                </small>
+                            </span>
+                            <span>
+                                {% translate "Handed out" %}
+                                {{ entitlement.handed_out_at|date:"SHORT_DATETIME_FORMAT" }}
+                            </span>
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item">{% translate "No handouts yet." %}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+{% endblock %}
